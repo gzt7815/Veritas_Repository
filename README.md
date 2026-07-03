@@ -1,4 +1,4 @@
-﻿# Veritas_Repository
+# Veritas_Repository
 
 Just for my daily study.
 
