@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NBA 交易预测与模拟网站</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="app" class="app-shell"></main>
+
+    <dialog id="tradeReport" class="report-dialog" aria-labelledby="reportTitle">
+      <div id="reportBody"></div>
+    </dialog>
+
+    <dialog id="playerDialog" class="player-dialog" aria-labelledby="playerDialogTitle">
+      <div id="playerDialogBody"></div>
+    </dialog>
+
+    <div id="playerHoverPortal" class="player-hover-portal" aria-hidden="true"></div>
+
+    <script>
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        window.TRADE_LLM_ENDPOINT = window.TRADE_LLM_ENDPOINT || "/api/evaluate-trade";
+        window.TRADE_DATA_ENDPOINT = window.TRADE_DATA_ENDPOINT || "/api/latest-data";
+      }
+    </script>
+    <script src="./data.js?v=20260627"></script>
+    <script src="./app.js?v=20260627-rules-module"></script>
+  </body>
+</html>
