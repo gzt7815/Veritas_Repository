@@ -1,0 +1,1801 @@
+\documentclass[UTF8,zihao=-4]{ctexart}
+
+\usepackage[a4paper,margin=2.0cm,headheight=16pt,headsep=0.28cm,footskip=0.82cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{hyperref}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,patterns}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.16em}
+\linespread{1.15}
+\allowdisplaybreaks[2]
+\setlist[enumerate]{leftmargin=2.15em,itemsep=0.12em,topsep=0.20em}
+\setlist[itemize]{leftmargin=2.0em,itemsep=0.10em,topsep=0.16em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{数学分析 2：于品思路重置版}
+\rhead{微分、测度积分与 Fourier}
+\cfoot{\thepage}
+\numberwithin{equation}{section}
+
+\newtheoremstyle{notestyle}{0.55em}{0.55em}{\normalfont}{0pt}{\bfseries}{.}{0.5em}{}
+\theoremstyle{notestyle}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}{引理}[section]
+\newtheorem{proposition}{命题}[section]
+\newtheorem{example}{例}[section]
+\newtheorem{method}{方法}[section]
+\newtheorem{remark}{注记}[section]
+
+\newenvironment{focus}{\par\medskip\noindent\textbf{本讲主线}\quad\ignorespaces}{\par\medskip}
+\newenvironment{xie}{\par\medskip\noindent\textbf{谢式思想与公式化}\quad\ignorespaces}{\par\medskip}
+\newenvironment{highview}{\par\medskip\noindent\textbf{高维重审}\quad\ignorespaces}{\par\medskip}
+\newenvironment{proofidea}{\par\medskip\noindent\textbf{证明骨架}\quad\ignorespaces}{\par\medskip}
+\newenvironment{keep}{\par\medskip\noindent\textbf{保留与压缩}\quad\ignorespaces}{\par\medskip}
+\newenvironment{causal}{\par\medskip\noindent\textbf{因果分解}\quad\ignorespaces}{\par\medskip}
+\newenvironment{transform}{\par\medskip\noindent\textbf{方程变换}\quad\ignorespaces}{\par\medskip}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\inner}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\od}[2]{\frac{\dd #1}{\dd #2}}
+\newcommand{\ind}{\chi}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diver}{div}
+\DeclareMathOperator{\curl}{curl}
+\DeclareMathOperator{\grad}{grad}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\esssup}{ess\,sup}
+
+\title{\bfseries 数学分析 2 于品思路重置版讲义\\{\large 以 31--57 讲为框架，用谢锡麟式结构、证明与公式模板填充}}
+\author{\parbox{0.88\textwidth}{\centering
+整理原则：保留于品课程的三段式路线，压缩作业、习题课和过深旁支；在局部线性化、测度积分、Stokes 公式与 Fourier 级数处补入结构化说明。}}
+\date{2026 年 7 月}
+
+\begin{document}
+\maketitle
+
+\section*{说明}
+
+于品老师的数学分析二分为三部分。第一部分是在 \(\R^n\) 上建立微分学，包括方向导数与微分、反函数定理与隐函数定理、以及 \(\R^n\) 中子流形的刻画。第二部分从抽象测度空间的积分理论进入 \(\R^n\) 上的积分，核心是 Lebesgue 积分、乘积测度、变量替换公式与 Stokes 公式。第三部分讨论 Fourier 级数及其应用，包括 \(L^2\) 理论、核函数、收敛定理、频率观点以及等分布问题。
+
+本讲义以这个目录为骨架，而不是另行按传统“多元微积分”重排。为了让内容可读，本版允许删减：若某讲主要是作业、习题课、深层拓扑补充或泛函分析旁支，则只保留它对主线有用的结论。另一方面，在多元微分、曲线曲面、多重积分、Green-Gauss-Stokes、Fourier 级数这些计算与几何交汇处，补入谢锡麟老师常用的结构化表达：把公式看作线性化、坐标化、边界化、正交分解与极限交换的模板。
+
+\begin{keep}
+本版不是逐字复刻课程讲义，而是“于品框架 + 谢式填充”的复习讲义。于品目录中的测度论和 Fourier 部分很深，本版保留其分析主线；完整证明中涉及的 Carathéodory 构造、Radon-Nikodym 型观点、Hilbert 空间完备性和深层 Fourier 收敛定理，只给出骨架，不展开技术细节。
+\end{keep}
+
+\tableofcontents
+\newpage
+
+\section*{总路线：三段内容如何连起来}
+\addcontentsline{toc}{section}{总路线：三段内容如何连起来}
+
+\begin{highview}
+数学分析二的三段内容不是并列堆放，而是逐层放大同一个问题：
+\[
+\begin{gathered}
+\R^n\text{ 上的微分学：非线性对象能否由局部线性主部控制；}\\
+\text{抽象积分与 }\R^n\text{ 上的积分：局部量如何稳定累积为整体量；}\\
+\text{Fourier 级数及应用：函数能否按频率分解，并由部分和逼近。}
+\end{gathered}
+\]
+第一段训练“局部线性化”，第二段训练“测度化与边界化”，第三段训练“正交分解与频率化”。
+\end{highview}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,scale=0.90]
+  \tikzset{box/.style={draw,rounded corners=2pt,minimum width=3.15cm,minimum height=0.82cm,align=center}}
+  \tikzset{lab/.style={fill=white,inner sep=1pt}}
+  \node[box] (diff) at (0,2.4) {31--37\\\(\R^n\) 微分学};
+  \node[box] (manifold) at (4.6,2.4) {子流形\\隐函数与反函数};
+  \node[box] (measure) at (9.2,2.4) {38--45\\测度与积分};
+  \node[box] (rn) at (0,0) {\(\R^n\) 积分\\换元与乘积};
+  \node[box] (stokes) at (4.6,0) {46--51\\Stokes 与场论};
+  \node[box] (fourier) at (9.2,0) {52--57\\Fourier 级数};
+  \draw[->] (diff) -- node[lab,above] {可逆线性主部} (manifold);
+  \draw[->] (manifold) -- node[lab,above] {局部坐标} (measure);
+  \draw[->] (measure) -- node[lab,below] {产品结构} (rn);
+  \draw[->] (rn) -- node[lab,below] {边界项} (stokes);
+  \draw[->] (stokes) -- node[lab,below] {Hilbert 视角} (fourier);
+  \draw[->,dashed] (diff) -- node[lab,left] {线性空间} (rn);
+  \draw[->,dashed] (measure) -- node[lab,right] {\(L^p\)} (fourier);
+\end{tikzpicture}
+\caption{数学分析二的三段式路线}
+\end{figure}
+
+\begin{proofidea}
+全课程的证明策略可压缩成五类。第一，线性主部估计：把非线性误差写成 \(o(\norm h)\)。第二，局部坐标化：用反函数、隐函数或参数化把对象拉回 Euclid 空间。第三，测度外逼近：用开集、闭集、简单函数逼近复杂对象。第四，边界抵消：把局部小块边界相互抵消，只留下外边界。第五，正交投影：把函数投到三角函数基上，再研究部分和和核。
+\end{proofidea}
+
+\setcounter{section}{30}
+
+\section{映射的微分与 Jacobi 矩阵}
+
+\begin{focus}
+第 31 讲从映射的微分开始。方向导数只看一条直线方向，可微性则要求所有方向同时被一个线性映射控制。
+\end{focus}
+
+\begin{definition}[Fréchet 微分]
+设 \(f:U\subset\R^n\to\R^m\)，\(U\) 为开集。若存在线性映射 \(A:\R^n\to\R^m\)，使得
+\[
+  f(a+h)-f(a)-Ah=o(\norm h),\qquad h\to0,
+\]
+则称 \(f\) 在 \(a\) 可微，并记 \(Df(a)=A\)。
+\end{definition}
+
+\begin{xie}
+微分的核心公式只有一条：
+\[
+  f(a+h)=f(a)+Df(a)h+o(\norm h).
+\]
+在标准坐标下，
+\[
+  Df(a)=J_f(a)=
+  \left(\pd{f_i}{x_j}(a)\right)_{m\times n}.
+\]
+方向导数是 \(Df(a)\) 对方向向量的取值：
+\[
+  D_vf(a)=Df(a)v.
+\]
+因此“偏导数存在”只是矩阵的元素存在，“可微”则是整个矩阵真正控制误差。
+
+谢锡麟式的理解重点是：微分不是一个新的函数值，而是把非线性增量分解为“主因”和“余因”。当自变量由 \(a\) 变到 \(a+h\) 时，因变量的改变先由线性映射 \(Df(a)h\) 决定，剩下的误差必须比 \(\norm h\) 低一阶。若只知道各偏导数存在，就只是知道沿坐标轴的几条因果线；可微性要求所有方向的因果线能拼成同一个线性装置。
+\end{xie}
+
+\begin{theorem}[链式法则]
+若 \(f\) 在 \(a\) 可微，\(g\) 在 \(f(a)\) 可微，则
+\[
+  D(g\circ f)(a)=Dg(f(a))Df(a).
+\]
+\end{theorem}
+
+\begin{proofidea}
+写出两层线性化
+\[
+  f(a+h)=f(a)+Ah+r(h),\quad r(h)=o(\norm h),
+\]
+\[
+  g(f(a)+u)=g(f(a))+Bu+s(u),\quad s(u)=o(\norm u).
+\]
+其中 \(A=Df(a)\)，\(B=Dg(f(a))\)。令
+\[
+  u=f(a+h)-f(a)=Ah+r(h).
+\]
+因为线性映射在有限维空间中有界，所以 \(Ah=O(\norm h)\)，又 \(r(h)=o(\norm h)\)，从而 \(u=O(\norm h)\)。代入第二式，
+\[
+  g(f(a+h))-g(f(a))
+  =
+  B(Ah+r(h))+s(Ah+r(h)).
+\]
+右端等于
+\[
+  BAh+Br(h)+s(Ah+r(h)).
+\]
+其中 \(Br(h)=o(\norm h)\)，而 \(s(u)=o(\norm u)\) 且 \(\norm u=O(\norm h)\)，故 \(s(u)=o(\norm h)\)。于是
+\[
+  g(f(a+h))-g(f(a))=BAh+o(\norm h),
+\]
+这正是 \(D(g\circ f)(a)=BA\)。这个证明的思想是：复合映射的因果链按先 \(f\)、后 \(g\) 传递，线性主部也按同样顺序相乘。
+\end{proofidea}
+
+\section{微分同胚、坐标变换与 Taylor 展开}
+
+\begin{focus}
+第 32 讲把微分看成局部坐标变化的工具。Clairaut-Schwarz 定理说明高阶混合偏导可交换，Taylor 公式说明函数在一点附近可由多项式主部逼近。
+\end{focus}
+
+\begin{definition}[微分同胚]
+开集 \(U,V\subset\R^n\) 之间的映射 \(F:U\to V\) 若为双射，且 \(F,F^{-1}\) 都属于 \(C^1\)，则称 \(F\) 为 \(C^1\) 微分同胚。
+\end{definition}
+
+\begin{transform}
+微分同胚的核心不是“可逆且可微”这么一句话，而是“换坐标不改变问题本质”。若
+\[
+  y=F(x)
+\]
+是微分同胚，则在 \(x\)-坐标中研究的方程、曲面、向量场，可以转到 \(y\)-坐标中研究，再转回来。方程
+\[
+  H(x)=0
+\]
+在新坐标中变成
+\[
+  H(F^{-1}(y))=0.
+\]
+若 \(f\) 是函数，则新坐标表达为 \(f\circ F^{-1}\)；若 \(M\) 是几何对象，则新坐标表达为 \(F(M)\)。谢式处理常把复杂对象先放进合适坐标，使它变成平面、坐标轴、标准区域或图像，然后再读出原对象的性质。
+\end{transform}
+
+\begin{highview}
+微分同胚有三层含义。拓扑上，它保持开集、邻域和局部结构；微分上，它保持切空间维数，并通过 \(DF\) 传递切向量；方程上，它允许把难方程换成容易方程。反函数定理说的正是：只要一点处的线性主部可逆，非线性映射在足够小的邻域内就可以作为合法坐标。
+\end{highview}
+
+\begin{theorem}[Clairaut-Schwarz 定理]
+若 \(f\) 的二阶偏导 \(\partial_i\partial_j f,\partial_j\partial_i f\) 在点 \(a\) 附近连续，则
+\[
+  \partial_i\partial_j f(a)=\partial_j\partial_i f(a).
+\]
+\end{theorem}
+
+\begin{proofidea}
+为简化记号只看二元情形。考虑矩形四点差
+\[
+  \Delta(s,t)=f(a+se_i+te_j)-f(a+se_i)-f(a+te_j)+f(a).
+\]
+先固定 \(s\)，把
+\[
+  f(a+se_i+te_j)-f(a+se_i)
+\]
+看成 \(t\) 方向的一元增量。由一元中值定理，它等于
+\[
+  t\,\partial_j f(a+se_i+\theta_1 t e_j).
+\]
+再减去 \(f(a+te_j)-f(a)\) 的同类表达，对 \(s\) 方向再用一次中值定理，得到
+\[
+  \Delta(s,t)=st\,\partial_i\partial_j f(\xi_{s,t}).
+\]
+若先交换两个方向，则得到
+\[
+  \Delta(s,t)=st\,\partial_j\partial_i f(\eta_{s,t}).
+\]
+除以 \(st\)，令 \(s,t\to0\)。连续性保证 \(\xi_{s,t},\eta_{s,t}\to a\)，故两个混合偏导相等。这个证明体现了“微小矩形的二阶变化与走路径无关”，也就是坐标方向的二阶因果作用可交换。
+\end{proofidea}
+
+\begin{xie}
+多元 Taylor 公式的二阶形态最重要：
+\[
+  f(a+h)=f(a)+\inner{\nabla f(a)}{h}
+  +\frac12 h^T H_f(a)h+o(\norm h^2).
+\]
+这里 \(H_f(a)\) 是 Hesse 矩阵。它将局部极值问题转化为二次型问题。
+\end{xie}
+
+\section{子流形、反函数定理与坐标实现}
+
+\begin{focus}
+第 33 讲用坐标表示子流形，并把反函数定理作为“局部坐标可实现”的基本定理。
+\end{focus}
+
+\begin{theorem}[反函数定理]
+设 \(F:U\subset\R^n\to\R^n\) 属于 \(C^1\)，且
+\[
+  \det DF(a)\ne0.
+\]
+则存在 \(a\) 的邻域 \(U_0\) 与 \(F(a)\) 的邻域 \(V_0\)，使得 \(F:U_0\to V_0\) 为微分同胚，并且
+\[
+  D(F^{-1})(F(a))=[DF(a)]^{-1}.
+\]
+\end{theorem}
+
+\begin{proofidea}
+先把点平移到原点，并把函数值也平移到原点。记
+\[
+  G(h)=F(a+h)-F(a),\qquad A=DG(0)=DF(a).
+\]
+假设 \(A\) 可逆。由可微性，
+\[
+  G(h)=Ah+r(h),\qquad \frac{\norm{r(h)}}{\norm h}\to0.
+\]
+要解 \(F(a+h)=y\)，等价于解
+\[
+  G(h)=k,\qquad k=y-F(a).
+\]
+把线性主部移到左边，得到
+\[
+  Ah=k-r(h),
+\]
+再乘以 \(A^{-1}\)，得到不动点方程
+\[
+  h=A^{-1}k-A^{-1}r(h).
+\]
+定义
+\[
+  \Phi_k(h)=A^{-1}k-A^{-1}r(h).
+\]
+由于 \(Dr(0)=0\)，在足够小的球内，\(r\) 的 Lipschitz 常数可以小于 \(1/(2\norm{A^{-1}})\)。于是
+\[
+  \norm{\Phi_k(h_1)-\Phi_k(h_2)}
+  \leq \frac12\norm{h_1-h_2}.
+\]
+再把 \(k\) 限制得足够小，使 \(\Phi_k\) 把这个小球映到自身。Banach 不动点定理给出唯一 \(h\)，这说明局部存在唯一逆像。
+
+接着证明逆映射连续。若 \(k\to0\)，不动点方程给出
+\[
+  \norm h\leq \norm{A^{-1}}\norm k+\frac12\norm h,
+\]
+所以 \(\norm h\leq 2\norm{A^{-1}}\norm k\)，故 \(h\to0\)。最后证明逆映射可微。由
+\[
+  k=Ah+r(h)
+\]
+得到
+\[
+  h=A^{-1}k-A^{-1}r(h).
+\]
+又刚才已经知道 \(h=O(\norm k)\)，所以 \(r(h)=o(\norm h)=o(\norm k)\)，从而
+\[
+  h=A^{-1}k+o(\norm k).
+\]
+这说明
+\[
+  D(F^{-1})(F(a))=A^{-1}.
+\]
+在邻域内对每一点重复这个论证，并用 \(DF(x)\) 的连续性保持可逆，即得 \(F^{-1}\) 为 \(C^1\)。
+\end{proofidea}
+
+\begin{transform}
+反函数定理可以理解为“非线性方程局部等价于线性方程”。若 \(DF(a)\) 可逆，则
+\[
+  F(a+h)=F(a)+k
+\]
+的第一近似是
+\[
+  DF(a)h=k.
+\]
+线性方程能唯一解出 \(h\)，而余项 \(r(h)\) 只造成低阶修正。于是原方程仍能唯一解出 \(h\)。这就是“线性可逆性控制非线性可逆性”的谢式思想。
+\end{transform}
+
+\begin{example}[坐标变换：对数极坐标]
+考虑
+\[
+  F(u,v)=(e^u\cos v,e^u\sin v).
+\]
+它的 Jacobi 矩阵为
+\[
+  DF(u,v)=
+  \begin{pmatrix}
+    e^u\cos v&-e^u\sin v\\
+    e^u\sin v&e^u\cos v
+  \end{pmatrix},
+  \qquad
+  \det DF(u,v)=e^{2u}>0.
+\]
+因此在任何不跨越角度周期的窄条
+\[
+  (u,v)\in(a,b)\times(\theta_0-\pi,\theta_0+\pi)
+\]
+上，\(F\) 是到去掉一条射线后的环形区域的微分同胚。这里反函数定理解释了极坐标为什么只能局部作为坐标：线性主部处处可逆，但角度 \(v\) 有全局周期，所以全局一一性要靠人为切开射线来恢复。
+\end{example}
+
+\begin{example}[方程局部化]
+方程
+\[
+  x^2+y^2=1
+\]
+在点 \((0,1)\) 附近可用 \(x\) 作坐标，因为 \(F(x,y)=x^2+y^2-1\) 满足
+\[
+  F_y(0,1)=2\ne0.
+\]
+局部解为
+\[
+  y=\sqrt{1-x^2}.
+\]
+在点 \((1,0)\) 附近则不能继续用 \(x\) 解 \(y\)，因为 \(F_y(1,0)=0\)；但可以改用 \(y\) 作自由变量，解
+\[
+  x=\sqrt{1-y^2}.
+\]
+这正是“哪个变量块可逆，哪个变量块被解出”的具体体现。
+\end{example}
+
+\begin{definition}[正则子流形]
+集合 \(M\subset\R^n\) 若在每一点附近可以通过微分同胚化为
+\[
+  \R^k\times\{0\}\subset\R^k\times\R^{n-k},
+\]
+则称 \(M\) 为 \(k\) 维 \(C^1\) 子流形。
+\end{definition}
+
+\begin{highview}
+于品这里的重点不是“给出曲线曲面定义”，而是把子流形理解为零点集、参数像和局部标准模型之间的转换。谢式处理可以概括为：先找满秩矩阵，再选局部坐标。
+\end{highview}
+
+\section{隐函数定理与子流形判定}
+
+\begin{focus}
+第 34 讲把隐函数定理用于子流形判定，并通过光滑曲线、光滑曲面、Möbius 带等例子说明局部坐标与全局结构的区别。
+\end{focus}
+
+\begin{theorem}[隐函数定理]
+设 \(F:U\subset\R^k\times\R^m\to\R^m\) 属于 \(C^1\)，
+\[
+  F(a,b)=0,\qquad \det F_y(a,b)\ne0.
+\]
+则存在唯一 \(C^1\) 映射 \(\varphi\)，使得局部零点集可写为
+\[
+  F(x,y)=0\quad\Longleftrightarrow\quad y=\varphi(x),
+\]
+并且
+\[
+  D\varphi(x)=-[F_y(x,\varphi(x))]^{-1}F_x(x,\varphi(x)).
+\]
+\end{theorem}
+
+\begin{xie}
+隐函数定理的记忆式是
+\[
+  F(x,y)=0,\quad F_y\ \text{可逆}
+  \Longrightarrow
+  y=\varphi(x),\quad \varphi'=-F_y^{-1}F_x.
+\]
+它的几何意义是：正则方程组的零点集是一张局部图像。
+\end{xie}
+
+\begin{causal}
+谢锡麟老师讲隐函数时特别强调“因果分解”。方程
+\[
+  F(x,y)=0
+\]
+本身只是一个约束，并没有指定谁是原因、谁是结果。若 \(F_y(a,b)\) 可逆，就说明在点 \((a,b)\) 附近，\(y\) 方向对方程值的影响足够强，可以用来抵消 \(x\) 的变化。于是 \(x\) 可以被选作自由原因，\(y\) 被解作结果：
+\[
+  x\quad\Longrightarrow\quad y=\varphi(x).
+\]
+如果换成 \(F_x\) 可逆，则因果方向可以反过来。隐函数定理并不是“含 \(y\) 的方程都能解 \(y\)”，而是说：哪个变量块对方程的线性影响可逆，哪个变量块就能作为被决定的结果。
+\end{causal}
+
+\begin{proofidea}
+把 \((a,b)\) 平移到 \((0,0)\)，且 \(F(0,0)=0\)。记
+\[
+  B=F_y(0,0).
+\]
+目标是对每个小的 \(x\)，解出唯一小的 \(y\) 使 \(F(x,y)=0\)。把方程按 \(y\) 方向线性化：
+\[
+  F(x,y)=F(x,0)+By+\rho(x,y),
+\]
+其中 \(\rho(x,y)\) 相对于 \(y\) 的线性主部在原点附近可以做得很小。方程 \(F(x,y)=0\) 等价于
+\[
+  By=-F(x,0)-\rho(x,y),
+\]
+即
+\[
+  y=-B^{-1}F(x,0)-B^{-1}\rho(x,y).
+\]
+对固定的 \(x\)，定义
+\[
+  \Psi_x(y)=-B^{-1}F(x,0)-B^{-1}\rho(x,y).
+\]
+当 \((x,y)\) 足够小时，\(\rho\) 关于 \(y\) 的 Lipschitz 常数可由 \(F_y\) 的连续性控制得足够小，因此 \(\Psi_x\) 是 \(y\) 变量上的压缩映射。再把 \(x\) 限制得足够小，使 \(\Psi_x\) 把一个小球映到自身，于是存在唯一不动点 \(y=\varphi(x)\)。这给出隐函数的存在与唯一性。
+
+求导公式来自对恒等式
+\[
+  F(x,\varphi(x))=0
+\]
+求微分。链式法则给出
+\[
+  F_x(x,\varphi(x))+F_y(x,\varphi(x))D\varphi(x)=0.
+\]
+由于 \(F_y\) 在小邻域内仍可逆，得到
+\[
+  D\varphi(x)=-[F_y(x,\varphi(x))]^{-1}F_x(x,\varphi(x)).
+\]
+这个证明的关键不是公式，而是先判定“哪个变量块可以被解出”，再把方程变成压缩映射。
+\end{proofidea}
+
+\begin{method}[子流形判定]
+若 \(F:\R^n\to\R^{n-k}\) 属于 \(C^1\)，且在 \(F^{-1}(0)\) 上
+\[
+  \rank DF(x)=n-k,
+\]
+则 \(F^{-1}(0)\) 是 \(k\) 维子流形。这里“满秩”保证可以解出 \(n-k\) 个变量。
+\end{method}
+
+\begin{example}[曲面局部图像]
+令
+\[
+  F(x,y,z)=z-x^2-y^2.
+\]
+零点集 \(F^{-1}(0)\) 是抛物面。因为
+\[
+  F_z(x,y,z)=1,
+\]
+所以处处可以把 \(z\) 解成
+\[
+  z=x^2+y^2.
+\]
+这说明它是一张全局图像。若改看球面
+\[
+  G(x,y,z)=x^2+y^2+z^2-1=0,
+\]
+在 \(z>0\) 的半球上有 \(G_z=2z\ne0\)，故可解为
+\[
+  z=\sqrt{1-x^2-y^2};
+\]
+在赤道附近 \(z=0\) 时不能用 \(x,y\) 作为统一自由变量，但可在 \(x\ne0\) 或 \(y\ne0\) 的地方换另一组变量。球面不是一张全局图像，却是由许多局部图像拼成的子流形。
+\end{example}
+
+\section{子流形原像定理、切空间与法向量}
+
+\begin{focus}
+第 35 讲的核心是原像定理和切空间。切空间不是凭直观画出来的，而是微分方程的核。
+\end{focus}
+
+\begin{theorem}[原像定理]
+若 \(F:U\subset\R^n\to\R^m\) 属于 \(C^1\)，且 \(y\) 是正则值，即对任意 \(x\in F^{-1}(y)\) 都有 \(\rank DF(x)=m\)，则
+\[
+  F^{-1}(y)
+\]
+是 \(n-m\) 维子流形。
+\end{theorem}
+
+\begin{proofidea}
+取 \(a\in F^{-1}(y)\)。由于 \(DF(a)\) 满秩，可以重排坐标，把变量分成
+\[
+  x=(u,v),\qquad u\in\R^{n-m},\ v\in\R^m,
+\]
+使得 \(F_v(a)\) 可逆。于是方程
+\[
+  F(u,v)=y
+\]
+满足隐函数定理的条件，可以在 \(a\) 附近解成
+\[
+  v=\varphi(u).
+\]
+因此零点集局部为
+\[
+  \{(u,\varphi(u)):u\ \text{接近}\ u_0\},
+\]
+这就是一张 \(n-m\) 维图像。换言之，原像定理不是新定理，而是隐函数定理对正则方程组的几何翻译。
+\end{proofidea}
+
+\begin{definition}[切空间]
+若 \(M=F^{-1}(0)\) 且 \(DF(a)\) 满秩，则
+\[
+  T_aM=\ker DF(a).
+\]
+若 \(M\subset\R^3\) 由 \(F(x,y,z)=0\) 给出，则法向量为 \(\nabla F(a)\)。
+\end{definition}
+
+\begin{highview}
+“切空间 = 约束方程微分的核”是后面 Lagrange 乘子、曲面积分和 Stokes 公式的共同入口。约束 \(F=0\) 的一阶变化必须为零，因此可行方向必须落在 \(\ker DF\) 中。
+\end{highview}
+
+\begin{causal}
+约束方程 \(F(x)=0\) 把允许的运动方向分成两类。若从 \(a\) 沿 \(v\) 运动，
+\[
+  F(a+tv)=F(a)+tDF(a)v+o(t).
+\]
+为了仍留在约束面上，一阶项必须为零，所以 \(DF(a)v=0\)。这说明切空间不是几何直觉的附属品，而是“约束不被一阶破坏”的方向集合。
+\end{causal}
+
+\begin{example}[原像定理：圆柱与切空间]
+圆柱
+\[
+  M=\{(x,y,z):x^2+y^2=1\}
+\]
+可写成 \(F^{-1}(0)\)，其中
+\[
+  F(x,y,z)=x^2+y^2-1.
+\]
+在 \(M\) 上
+\[
+  DF(x,y,z)=(2x,2y,0)\ne0,
+\]
+所以 \(M\) 是二维子流形。点 \(a=(1,0,z_0)\) 处的切空间为
+\[
+  T_aM=\{(v_1,v_2,v_3):2v_1=0\}
+  =\{(0,v_2,v_3):v_2,v_3\in\R\}.
+\]
+几何上，这说明圆柱面在该点的可行方向由绕圆周方向和竖直方向张成，径向方向被约束方程排除。
+\end{example}
+
+\section{子流形间光滑映射、极值与 Lagrange 乘子}
+
+\begin{focus}
+第 36 讲把微分从 Euclid 开集推广到子流形，并用切空间描述约束极值。
+\end{focus}
+
+\begin{definition}[子流形上的微分]
+若 \(f:M\to N\) 为光滑映射，\(a\in M\)，则其微分是切空间之间的线性映射
+\[
+  Df(a):T_aM\to T_{f(a)}N.
+\]
+它可通过局部坐标或延拓到环境空间后限制到切空间来定义。
+\end{definition}
+
+\begin{theorem}[Lagrange 乘子法]
+设 \(g=(g_1,\ldots,g_k):\R^n\to\R^k\)，约束集 \(M=g^{-1}(0)\) 正则。若 \(f\) 在 \(a\in M\) 取条件极值，则存在 \(\lambda_1,\ldots,\lambda_k\)，使得
+\[
+  \nabla f(a)=\lambda_1\nabla g_1(a)+\cdots+\lambda_k\nabla g_k(a).
+\]
+\end{theorem}
+
+\begin{proofidea}
+设 \(M=g^{-1}(0)\)。因为 \(a\) 是条件极值点，所以任意留在 \(M\) 上的光滑曲线 \(\gamma(t)\) 若满足 \(\gamma(0)=a\)，都有
+\[
+  \od{}{t} f(\gamma(t))\bigg|_{t=0}=0.
+\]
+由链式法则，这等价于
+\[
+  Df(a)\gamma'(0)=0.
+\]
+而所有这样的速度 \(\gamma'(0)\) 构成切空间
+\[
+  T_aM=\ker Dg(a).
+\]
+因此 \(Df(a)\) 消灭 \(\ker Dg(a)\)。在线性代数中，若一个线性泛函消灭 \(Dg(a)\) 的核，则它必属于 \(Dg(a)\) 的行空间。于是存在 \(\lambda_1,\ldots,\lambda_k\)，使得
+\[
+  Df(a)=\lambda_1Dg_1(a)+\cdots+\lambda_kDg_k(a).
+\]
+用梯度写成列向量，就是
+\[
+  \nabla f(a)=\lambda_1\nabla g_1(a)+\cdots+\lambda_k\nabla g_k(a).
+\]
+所以乘子法的因果解释是：约束消除了部分方向，极值只要求目标函数在剩余可行方向上没有一阶变化；被消除的法向方向由乘子补回来。
+\end{proofidea}
+
+\begin{example}[约束极值：球面上线性函数]
+在单位球面
+\[
+  g(x,y,z)=x^2+y^2+z^2-1=0
+\]
+上求 \(f(x,y,z)=x+y+z\) 的极值。乘子方程为
+\[
+  (1,1,1)=\lambda(2x,2y,2z).
+\]
+所以
+\[
+  x=y=z=\frac1{2\lambda}.
+\]
+代入约束得
+\[
+  3x^2=1,\qquad x=\pm\frac1{\sqrt3}.
+\]
+于是最大值为 \(\sqrt3\)，在
+\[
+  \left(\frac1{\sqrt3},\frac1{\sqrt3},\frac1{\sqrt3}\right)
+\]
+取得；最小值为 \(-\sqrt3\)。这个例子里，目标函数梯度必须落在球面的法向方向上：
+\[
+  (1,1,1)\parallel (2x,2y,2z).
+\]
+否则沿球面切方向还能继续上升或下降。
+\end{example}
+
+\section{Hesse 矩阵、二阶判别与 Morse 视角}
+
+\begin{focus}
+第 37 讲回到多元函数极值。Hesse 矩阵把临界点的二阶行为转化为二次型。
+\end{focus}
+
+\begin{definition}[临界点与 Hesse 矩阵]
+若 \(\nabla f(a)=0\)，则 \(a\) 是临界点。Hesse 矩阵为
+\[
+  H_f(a)=\left(\pd{^2f}{x_i\partial x_j}(a)\right).
+\]
+\end{definition}
+
+\begin{theorem}[二阶判别]
+设 \(a\) 为临界点。若 \(H_f(a)\) 正定，则 \(a\) 为严格局部极小点；若负定，则为严格局部极大点；若不定，则为鞍点。
+\end{theorem}
+
+\begin{xie}
+临界点附近的结构由
+\[
+  f(a+h)-f(a)=\frac12 h^T H_f(a)h+o(\norm h^2)
+\]
+控制。Morse 理论的基本直觉是：非退化临界点附近，函数可以通过光滑坐标化为若干平方项的和与差。
+\end{xie}
+
+\begin{proofidea}
+二阶判别的证明不应只背结论。若 \(H_f(a)\) 正定，则单位球面
+\[
+  S^{n-1}=\{v:\norm v=1\}
+\]
+上连续函数 \(v\mapsto v^TH_f(a)v\) 有正下界，记为 \(c>0\)。任意 \(h\ne0\) 可写成 \(h=\norm h\,v\)，于是
+\[
+  h^TH_f(a)h=\norm h^2\,v^TH_f(a)v\geq c\norm h^2.
+\]
+Taylor 公式给出
+\[
+  f(a+h)-f(a)\geq \frac c2\norm h^2+o(\norm h^2).
+\]
+当 \(h\) 足够小时，余项被 \(\frac c4\norm h^2\) 控制，因此 \(f(a+h)>f(a)\)。负定情形同理。不定时存在方向 \(v,w\)，使二次型在 \(v\) 上为正、在 \(w\) 上为负；沿两条直线 \(a+tv,a+tw\) 比较 Taylor 主项，即可得到一边增、一边减，所以是鞍点。
+\end{proofidea}
+
+\begin{highview}
+从于品目录看，第 37 讲是从局部微分学转向后面测度积分的过渡。二阶判别仍是“局部化”，但它已经不再只关心导数是否存在，而是关心局部模型能否被标准形式替代。Morse 视角说的是：非退化临界点附近，函数的本质信息只剩正平方项和负平方项的个数。这和后面微分同胚、坐标变换、子流形局部标准模型是同一条线。
+\end{highview}
+
+\section{sigma 代数、Borel 代数与可测空间}
+
+\begin{focus}
+第 38 讲从微分几何切入测度论。积分要稳定处理极限，必须先规定哪些集合可测；这就是 \(\sigma\)-代数的作用。
+\end{focus}
+
+\begin{definition}[\(\sigma\)-代数]
+集合 \(X\) 的子集族 \(\mathcal A\) 若满足
+\[
+  X\in\mathcal A,\qquad
+  E\in\mathcal A\Rightarrow X\setminus E\in\mathcal A,
+\]
+并且对任意可数族 \(E_k\in\mathcal A\)，有
+\[
+  \bigcup_{k=1}^{\infty}E_k\in\mathcal A,
+\]
+则称 \(\mathcal A\) 为 \(X\) 上的 \(\sigma\)-代数。
+\end{definition}
+
+\begin{definition}[Borel 代数]
+拓扑空间 \(X\) 中由所有开集生成的最小 \(\sigma\)-代数称为 Borel 代数，记为 \(\mathcal B(X)\)。
+\end{definition}
+
+\begin{highview}
+从 Jordan 积分到 Lebesgue 积分的第一步，是把“区域边界好不好”转化为“集合是否属于某个稳定的集合族”。稳定性体现在可数并、可数交和补集封闭。
+\end{highview}
+
+\begin{xie}
+这一节的思想可以说成“允许操作先于赋值”。在给集合赋长度、面积或体积之前，必须先确定哪些集合可以参与可数极限运算。开集来自拓扑，适合描述连续性；Borel 代数是把开集在可数并、交、补下封闭起来。若只允许有限并交，就无法处理极限过程产生的集合；若允许任意并交，又会过大而失去可控性。因此 \(\sigma\)-代数是分析中“刚好足够”的集合语言。
+\end{xie}
+
+\begin{proofidea}
+Borel 代数的存在来自一个简单构造。取所有包含开集且为 \(\sigma\)-代数的集合族，再把它们相交：
+\[
+  \mathcal B(X)=\bigcap\{\mathcal A:\mathcal A\text{ 是 }\sigma\text{-代数且包含所有开集}\}.
+\]
+\(\sigma\)-代数在任意交下仍是 \(\sigma\)-代数，因此上式确实给出最小的 \(\sigma\)-代数。这个证明说明：Borel 集不是凭空列出的集合，而是从开集出发，被“可数逻辑”强制生成的最小世界。
+\end{proofidea}
+
+\section{测度、外测度与 Carathéodory 扩张}
+
+\begin{focus}
+第 39 讲建立测度。测度是长度、面积、体积的抽象化，其核心不是公式，而是可数可加性。
+\end{focus}
+
+\begin{definition}[测度]
+设 \((X,\mathcal A)\) 为可测空间。函数 \(\mu:\mathcal A\to[0,\infty]\) 若满足 \(\mu(\varnothing)=0\)，且对互不相交的 \(E_k\in\mathcal A\)，
+\[
+  \mu\left(\bigcup_{k=1}^\infty E_k\right)=\sum_{k=1}^\infty \mu(E_k),
+\]
+则称 \(\mu\) 为测度。
+\end{definition}
+
+\begin{theorem}[Carathéodory 判别]
+给定外测度 \(\mu^*\)。若集合 \(E\subset X\) 对任意 \(A\subset X\) 满足
+\[
+  \mu^*(A)=\mu^*(A\cap E)+\mu^*(A\setminus E),
+\]
+则称 \(E\) 为 Carathéodory 可测。所有这样的集合构成 \(\sigma\)-代数，且 \(\mu^*\) 限制在其上为测度。
+\end{theorem}
+
+\begin{proofidea}
+外测度先保证次可加。Carathéodory 条件要求集合 \(E\) 对任意测试集合 \(A\) 都能精确切分测度。由这个切分等式可证明补集、可数并封闭，并恢复可数可加性。
+\end{proofidea}
+
+\begin{xie}
+测度论中的因果线是：先用外测度给所有集合一个粗略大小，再筛选出能把任意集合精确切开的集合。外测度只保证
+\[
+  \mu^*(A)\leq \mu^*(A\cap E)+\mu^*(A\setminus E),
+\]
+这是次可加性自动给出的方向。Carathéodory 条件要求反向不丢失：
+\[
+  \mu^*(A)\geq \mu^*(A\cap E)+\mu^*(A\setminus E).
+\]
+也就是说，可测集是不会制造“边界损耗”的集合。
+\end{xie}
+
+\begin{proofidea}
+为什么可测集上能恢复可数可加性？先看两个不交可测集 \(E,F\)。由 \(E\) 的切分性质，
+\[
+  \mu^*(E\cup F)=\mu^*((E\cup F)\cap E)+\mu^*((E\cup F)\setminus E)
+  =\mu^*(E)+\mu^*(F).
+\]
+有限可加由归纳得到。对可数不交并 \(E=\bigcup E_k\)，有限可加给出
+\[
+  \mu^*(E)\geq \sum_{k=1}^N\mu^*(E_k)
+\]
+对每个 \(N\) 成立，令 \(N\to\infty\) 得到下界；上界来自外测度的次可加性。两边合起来就是可数可加性。
+\end{proofidea}
+
+\section{Lebesgue 测度、平移不变性与简单函数}
+
+\begin{focus}
+第 40 讲构造 Lebesgue 测度。其目标是得到一个与几何体积一致、对平移不变、并在极限下稳定的测度。
+\end{focus}
+
+\begin{definition}[Lebesgue 外测度]
+对 \(E\subset\R^n\)，定义
+\[
+  m^*(E)=\inf\left\{\sum_{k=1}^{\infty}\vol(Q_k):E\subset\bigcup_{k=1}^{\infty}Q_k,\ Q_k\ \text{为开方体}\right\}.
+\]
+由 Carathéodory 可测性得到的测度称为 Lebesgue 测度。
+\end{definition}
+
+\begin{xie}
+Lebesgue 测度的构造可压缩为
+\[
+  \text{方体体积}
+  \Longrightarrow
+  \text{外测度}
+  \Longrightarrow
+  \text{可测集}
+  \Longrightarrow
+  \text{测度空间}.
+\]
+简单函数是积分的基本块：
+\[
+  s=\sum_{j=1}^N a_j\ind_{E_j}.
+\]
+\end{xie}
+
+\begin{highview}
+第 40 讲的重点是“从几何体积到抽象积分的接口”。方体体积是可计算对象，外测度是覆盖思想，可测性是边界不损耗，简单函数是把函数切成有限层。这样一来，积分从“区域分割”转为“函数值分层”：不是问每个小区间上的函数值怎样，而是问函数在哪些集合上取哪些值。
+\end{highview}
+
+\begin{proofidea}
+平移不变性也来自覆盖定义。若 \(E\subset\bigcup Q_k\)，则
+\[
+  E+a\subset\bigcup (Q_k+a),
+\]
+且 \(\vol(Q_k+a)=\vol(Q_k)\)。因此 \(m^*(E+a)\leq m^*(E)\)。反向对 \(E=(E+a)-a\) 用同样论证，得到 \(m^*(E+a)=m^*(E)\)。这说明 Lebesgue 测度继承了 Euclid 体积最基本的几何对称性。
+\end{proofidea}
+
+\section{简单函数积分与基本收敛定理}
+
+\begin{focus}
+第 41 讲定义测度空间上的积分。Lebesgue 积分不是先分割定义域，而是先按函数值分层。
+\end{focus}
+
+\begin{definition}[非负函数积分]
+对非负可测函数 \(f\)，定义
+\[
+  \int_X f\,\dd\mu
+  =
+  \sup\left\{\int_X s\,\dd\mu:0\leq s\leq f,\ s\ \text{为非负简单函数}\right\}.
+\]
+若 \(s=\sum a_j\ind_{E_j}\)，则
+\[
+  \int_X s\,\dd\mu=\sum a_j\mu(E_j).
+\]
+\end{definition}
+
+\begin{theorem}[Beppo Levi 单调收敛定理]
+若 \(0\leq f_1\leq f_2\leq\cdots\)，且 \(f_k\to f\)，则
+\[
+  \int f\,\dd\mu=\lim_{k\to\infty}\int f_k\,\dd\mu.
+\]
+\end{theorem}
+
+\begin{highview}
+单调收敛定理是 Lebesgue 积分的基础优势：极限可以和积分交换，只要增长方向单调。它取代了 Riemann 积分中大量不稳定的逐点极限讨论。
+\end{highview}
+
+\begin{proofidea}
+单调收敛的一个证明思路如下。因为 \(f_k\leq f\)，积分单调性给出
+\[
+  \lim_k\int f_k\leq \int f.
+\]
+反向要证明任何低于 \(f\) 的简单函数积分都不超过这个极限。取简单函数 \(0\leq s\leq f\)，再取 \(0<c<1\)。集合
+\[
+  E_k=\{x:f_k(x)\geq c\,s(x)\}
+\]
+随 \(k\) 增大而递增，且并起来覆盖 \(\{s>0\}\)。于是
+\[
+  \int f_k\geq \int_{E_k} f_k\geq c\int_{E_k}s.
+\]
+令 \(k\to\infty\)，由简单函数积分的连续性得到
+\[
+  \lim_k\int f_k\geq c\int s.
+\]
+再令 \(c\uparrow1\)，得到 \(\lim_k\int f_k\geq\int s\)。对所有 \(s\leq f\) 取上确界，即得反向不等式。
+\end{proofidea}
+
+\begin{xie}
+这里的于品主线是：积分定义不是孤立定义，定义一完成就必须检验它是否能和极限相容。单调收敛定理说明 Lebesgue 积分是为极限过程设计的；它是后面 Fatou、控制收敛、Fubini、Fourier 核极限的母定理。
+\end{xie}
+
+\section{Lebesgue 积分、Riemann 积分与 L1}
+
+\begin{focus}
+第 42 讲比较 Lebesgue 积分和 Riemann 积分，并引入 \(L^1\) 空间。
+\end{focus}
+
+\begin{theorem}[Fatou 引理]
+若 \(f_k\geq0\)，则
+\[
+  \int \liminf_{k\to\infty} f_k\,\dd\mu
+  \leq
+  \liminf_{k\to\infty}\int f_k\,\dd\mu.
+\]
+\end{theorem}
+
+\begin{theorem}[Lebesgue 控制收敛定理]
+若 \(f_k\to f\) 几乎处处，且存在 \(g\in L^1\) 使得 \(\abs{f_k}\leq g\)，则
+\[
+  \int f_k\,\dd\mu\to\int f\,\dd\mu.
+\]
+\end{theorem}
+
+\begin{xie}
+三大收敛定理的使用顺序是：
+\[
+  \text{单调}\Rightarrow\text{单调收敛},\qquad
+  \text{非负}\Rightarrow\text{Fatou},\qquad
+  \text{有统一控制}\Rightarrow\text{控制收敛}.
+\]
+这是后面含参积分、Fourier 核和级数换序的主要工具。
+\end{xie}
+
+\begin{proofidea}
+Fatou 引理可由单调收敛推出。令
+\[
+  g_k=\inf_{j\geq k} f_j.
+\]
+则 \(g_k\) 单调递增，且 \(g_k\to \liminf f_k\)。由单调收敛，
+\[
+  \int \liminf f_k=\lim_k\int g_k.
+\]
+又 \(g_k\leq f_j\) 对所有 \(j\geq k\) 成立，所以
+\[
+  \int g_k\leq \inf_{j\geq k}\int f_j.
+\]
+令 \(k\to\infty\)，得到 Fatou 引理。控制收敛则可对 \(g+f_k\) 和 \(g-f_k\) 分别用 Fatou，引出上下两侧估计，最终夹住 \(\int f_k\) 的极限。
+\end{proofidea}
+
+\begin{highview}
+Riemann 积分与 Lebesgue 积分的关系可这样看：Riemann 积分要求不连续点集合足够小，Lebesgue 积分则直接允许在测度意义下忽略零测集。若有界函数在闭区间上 Riemann 可积，则它 Lebesgue 可积且二者积分相同；反过来，Lebesgue 可积不要求 Riemann 可积，因为它能处理更复杂的零测集和极限函数。
+\end{highview}
+
+\section{积分与求导的交换性、乘积测度的预备}
+
+\begin{focus}
+第 43 讲讨论积分与求导、极限、参数之间的交换，并为乘积测度做准备。
+\end{focus}
+
+\begin{theorem}[积分号下求导]
+设 \(F(t)=\int_X f(x,t)\,\dd\mu(x)\)。若 \(f(\cdot,t)\) 可积，\(\partial f/\partial t\) 存在，并有可积函数 \(g\) 使得
+\[
+  \abs{\pd{f}{t}(x,t)}\leq g(x),
+\]
+则
+\[
+  F'(t)=\int_X \pd{f}{t}(x,t)\,\dd\mu(x).
+\]
+\end{theorem}
+
+\begin{proofidea}
+差商
+\[
+  \frac{f(x,t+h)-f(x,t)}{h}
+\]
+逐点趋于 \(\partial f/\partial t\)。若差商由可积函数统一控制，则用控制收敛定理交换极限与积分。
+\end{proofidea}
+
+\begin{xie}
+“积分号下求导”的结构和隐函数的因果分解类似：参数 \(t\) 是外部原因，函数值 \(f(x,t)\) 是局部响应，积分 \(F(t)\) 是整体响应。要把整体响应的导数写成局部响应导数的积分，必须保证局部响应的变化不会在 \(x\) 方向失控。控制函数 \(g\) 就是这种全局稳定性的证书。
+\end{xie}
+
+\section{乘积测度、Fubini 公式与 Rn 积分}
+
+\begin{focus}
+第 44 讲构造乘积测度，并将抽象积分落回 \(\R^n\) 上的重积分。
+\end{focus}
+
+\begin{theorem}[Fubini-Tonelli 定理]
+若 \(f\geq0\) 可测，则
+\[
+  \int_{X\times Y} f\,\dd(\mu\times\nu)
+  =
+  \int_X\left(\int_Y f(x,y)\,\dd\nu(y)\right)\dd\mu(x).
+\]
+若 \(f\in L^1(X\times Y)\)，则两种累次积分均存在且相等。
+\end{theorem}
+
+\begin{xie}
+Fubini 不是“随便换积分顺序”的口号，而是乘积测度下的结构公式：
+\[
+  \text{整体积分}
+  =
+  \text{先切片、再累积}.
+\]
+在 \(\R^n\) 中，这就是多重积分降维计算的理论基础。
+\end{xie}
+
+\begin{proofidea}
+Fubini-Tonelli 的证明路线从指标函数开始。若 \(f=\chi_{A\times B}\)，则
+\[
+  \int_{X\times Y} f\,\dd(\mu\times\nu)=\mu(A)\nu(B),
+\]
+而右侧累次积分也是
+\[
+  \int_X\left(\int_Y \chi_A(x)\chi_B(y)\,\dd\nu(y)\right)\dd\mu(x)
+  =\int_X\chi_A(x)\nu(B)\,\dd\mu(x).
+\]
+有限线性组合给出简单函数情形。非负可测函数由简单函数单调逼近，再用单调收敛。可积函数拆成正负部 \(f=f^+-f^-\)，分别应用非负情形。这条证明路线说明：乘积测度的本质就是先在矩形上规定面积，再用极限扩展到一般函数。
+\end{proofidea}
+
+\section{抽象换元公式与 Borel 测度正则性}
+
+\begin{focus}
+第 45 讲给出抽象换元公式，并说明 Borel 测度的正则性如何保证可以用开集、闭集逼近可测集。
+\end{focus}
+
+\begin{theorem}[推前测度与换元]
+设 \(T:X\to Y\) 可测，\(\nu=T_\#\mu\) 定义为
+\[
+  \nu(B)=\mu(T^{-1}(B)).
+\]
+则对非负可测函数或可积函数 \(g\)，有
+\[
+  \int_Y g(y)\,\dd\nu(y)=\int_X g(T(x))\,\dd\mu(x).
+\]
+\end{theorem}
+
+\begin{theorem}[Borel 测度正则性，简述]
+在 \(\R^n\) 上，Lebesgue 测度可由开集从外逼近、由紧集从内逼近：
+\[
+  m(E)=\inf\{m(G):E\subset G,\ G\ \text{开}\},
+\]
+并在有限测度情形下也可由紧集内逼近。
+\end{theorem}
+
+\begin{proofidea}
+推前测度的换元公式先对指标函数证明。若 \(g=\chi_B\)，则
+\[
+  \int_Y \chi_B(y)\,\dd\nu(y)=\nu(B)=\mu(T^{-1}(B)),
+\]
+而
+\[
+  \int_X \chi_B(T(x))\,\dd\mu(x)=\int_X \chi_{T^{-1}(B)}(x)\,\dd\mu(x)=\mu(T^{-1}(B)).
+\]
+两边相等。对简单函数用线性性，对非负函数用单调逼近，对可积函数拆成正负部。这个证明说明：抽象换元并不依赖导数，它只是在说“在 \(Y\) 上算 \(B\) 的大小，等于在 \(X\) 上算其原像的大小”。Jacobi 换元公式是在这个抽象原则上再加入“光滑映射如何改变 Lebesgue 测度”的具体计算。
+\end{proofidea}
+
+\begin{highview}
+正则性的意义是把抽象可测集重新拉回几何直觉。开集外逼近说明可测集可以从外面用好集合包住，紧集内逼近说明有限测度集合可以从里面用好集合填满。很多积分证明先在连续函数、紧支撑函数或开闭集上做，再靠正则性推广到一般可测对象。
+\end{highview}
+
+\section{常用换元积分、行列式几何意义与子流形积分}
+
+\begin{focus}
+第 46 讲回到计算。行列式刻画体积伸缩，参数化刻画子流形上的测度与积分。
+\end{focus}
+
+\begin{theorem}[\(\R^n\) 换元公式]
+设 \(T:U\to V\) 为 \(C^1\) 微分同胚，则
+\[
+  \int_V f(y)\,\dd y
+  =
+  \int_U f(T(x))\abs{\det DT(x)}\,\dd x.
+\]
+\end{theorem}
+
+\begin{proofidea}
+证明先分成三层。第一层是线性映射。若 \(T(x)=Ax\)，则单位方体被送到由 \(A\) 的列向量张成的平行多面体，其体积为 \(\abs{\det A}\)。所以
+\[
+  m(AE)=\abs{\det A}\,m(E).
+\]
+第二层是局部线性化。对一般 \(C^1\) 映射，在小方体 \(Q\) 上取一点 \(x_Q\)，有
+\[
+  T(x)=T(x_Q)+DT(x_Q)(x-x_Q)+r_Q(x),
+\]
+且当分割足够细时，余项相对于方体直径一致变小。于是 \(T(Q)\) 的体积近似为
+\[
+  \abs{\det DT(x_Q)}\,m(Q).
+\]
+第三层是求和取极限。把 \(U\) 分割成很多小块，对每块用上面的近似，
+\[
+  \int_{T(Q)} f(y)\,\dd y
+  \approx
+  f(T(x_Q))\abs{\det DT(x_Q)}m(Q).
+\]
+把所有小块相加，右端正是函数
+\[
+  f(T(x))\abs{\det DT(x)}
+\]
+的 Riemann 和。令分割直径趋于零，就得到换元公式。严格证明需要处理边界、重叠和可测性；微分同胚保证局部一一对应，Jacobi 行列式保证体积伸缩，一致连续性保证局部误差求和后仍消失。
+\end{proofidea}
+
+\begin{transform}
+换元公式的谢式思想是“方程变换 + 体积修正”。若区域 \(V\) 难以直接积分，就用 \(y=T(x)\) 把它拉回 \(U\)。被积函数变为 \(f(T(x))\)，但体积元不能原样保留，必须乘上局部伸缩因子：
+\[
+  \dd y=\abs{\det DT(x)}\,\dd x.
+\]
+因此换元不是计算技巧，而是把几何问题换到更合适的坐标后，对测度作补偿。
+\end{transform}
+
+\begin{xie}
+常用坐标的体积元：
+\[
+  \dd x\,\dd y=r\,\dd r\,\dd\theta,\qquad
+  \dd x\,\dd y\,\dd z=r\,\dd r\,\dd\theta\,\dd z,
+\]
+\[
+  \dd x\,\dd y\,\dd z=\rho^2\sin\varphi\,\dd\rho\,\dd\varphi\,\dd\theta.
+\]
+曲线和曲面的面积元则是
+\[
+  \dd s=\norm{\gamma'(t)}\,\dd t,\qquad
+  \dd S=\norm{r_u\times r_v}\,\dd u\,\dd v.
+\]
+\end{xie}
+
+\section{子流形上的积分计算与 Archimedes 公式}
+
+\begin{focus}
+第 47 讲用参数化计算子流形体积、截断函数和有界带边界区域，并进入 Stokes 公式的第一个证明。
+\end{focus}
+
+\begin{definition}[子流形上的积分]
+若 \(r:U\subset\R^k\to M\subset\R^n\) 为局部参数化，则
+\[
+  \int_M f\,\dd V_M
+  =
+  \int_U f(r(u))\sqrt{\det\left((Dr(u))^TDr(u)\right)}\,\dd u.
+\]
+\end{definition}
+
+\begin{example}[曲面面积元]
+当 \(k=2,n=3\) 时，
+\[
+  \sqrt{\det\left((Dr)^TDr\right)}
+  =
+  \norm{r_u\times r_v}.
+\]
+因此
+\[
+  \iint_S f\,\dd S=\iint_U f(r(u,v))\norm{r_u\times r_v}\,\dd u\,\dd v.
+\]
+\end{example}
+
+\begin{highview}
+Archimedes 型公式的现代意义，是把几何体积看成参数化积分。几何直觉负责选坐标，分析理论负责说明坐标改变时积分不变。
+\end{highview}
+
+\begin{method}[参数化计算的三步]
+子流形积分不要直接记公式，而按三步做。
+\begin{enumerate}
+  \item 选参数化 \(r:U\to M\)，把几何对象拉回到 \(U\subset\R^k\)。
+  \item 计算 Gram 矩阵
+  \[
+    G(u)=\bigl(\inner{r_{u_i}}{r_{u_j}}\bigr)_{i,j=1}^k=(Dr(u))^TDr(u).
+  \]
+  \item 用面积或体积修正因子
+  \[
+    \sqrt{\det G(u)}
+  \]
+  把 Euclid 参数域上的积分修正成子流形上的积分。
+\end{enumerate}
+这和普通换元公式中的 \(\abs{\det DT}\) 是同一件事：参数化把标准小方块送到切空间中的小平行多面体，Gram 行列式给出这个小平行多面体的 \(k\) 维体积。
+\end{method}
+
+\begin{example}[球面的面积元]
+单位球面可参数化为
+\[
+  r(\varphi,\theta)=(\sin\varphi\cos\theta,\sin\varphi\sin\theta,\cos\varphi),
+  \qquad
+  0<\varphi<\pi,\ 0<\theta<2\pi.
+\]
+直接计算
+\[
+  r_\varphi=(\cos\varphi\cos\theta,\cos\varphi\sin\theta,-\sin\varphi),
+\]
+\[
+  r_\theta=(-\sin\varphi\sin\theta,\sin\varphi\cos\theta,0),
+\]
+且
+\[
+  \inner{r_\varphi}{r_\varphi}=1,\quad
+  \inner{r_\theta}{r_\theta}=\sin^2\varphi,\quad
+  \inner{r_\varphi}{r_\theta}=0.
+\]
+所以
+\[
+  \sqrt{\det G}=\sin\varphi,\qquad
+  \dd S=\sin\varphi\,\dd\varphi\,\dd\theta.
+\]
+这不是球坐标公式的记忆，而是“切向量张成的小平行四边形面积”。
+\end{example}
+
+\begin{method}[单位分解思想]
+若子流形 \(M\) 不能由一张参数图覆盖，就取局部坐标图 \(U_\alpha\) 覆盖 \(M\)，再取一族光滑函数 \(\rho_\alpha\)，满足
+\[
+  0\leq\rho_\alpha\leq1,\qquad
+  \supp\rho_\alpha\subset U_\alpha,\qquad
+  \sum_\alpha\rho_\alpha=1.
+\]
+于是整体积分被拆成局部积分：
+\[
+  \int_M f\,\dd V_M
+  =
+  \sum_\alpha\int_M \rho_\alpha f\,\dd V_M.
+\]
+每一项都落在一张参数图里，可用 Gram 行列式计算。单位分解的作用不是增加复杂性，而是把“全局无法选一套坐标”的问题，化为“局部可算，再把结果无重漏地相加”。
+\end{method}
+
+\section{Sard 型定理与 Stokes 公式的拓扑证明}
+
+\begin{focus}
+第 48 讲进入 Stokes 公式的深层证明。Sard 型定理处理临界值的“小”，从而允许把复杂区域分解为正则片。
+\end{focus}
+
+\begin{theorem}[Sard 定理，简述]
+若 \(f:\R^n\to\R^m\) 足够光滑，则临界值集合的测度为零。
+\end{theorem}
+
+\begin{theorem}[Stokes 公式的统一形态]
+对带边界的光滑定向流形 \(M\) 和紧支撑微分形式 \(\omega\)，有
+\[
+  \int_{\partial M}\omega=\int_M \dd\omega.
+\]
+\end{theorem}
+
+\begin{xie}
+在数分二中可先记住三种投影：
+\[
+  \text{Green 公式},\qquad
+  \text{Gauss 公式},\qquad
+  \text{Stokes 公式}.
+\]
+它们都是“外边界留下，内边界抵消”的同一个机制。
+\end{xie}
+
+\begin{proofidea}
+先在一个坐标方块上证明。设 \(M\) 被参数化到一个标准方块。对标准方块上的微分形式，\(\dd\omega\) 的积分最终化为一元 Newton-Leibniz 公式：某个方向上的导数在内部积分后，只剩这个方向两端面的差。二维时，这就是矩形上 Green 公式；三维时，就是长方体上 Gauss 公式的基本情形。
+
+再把一般流形分割成许多小坐标片。每个小片上都成立
+\[
+  \int_{\partial M_j}\omega=\int_{M_j}\dd\omega.
+\]
+把所有小片求和时，相邻小片的公共边界被计算两次，方向相反，因此完全抵消。真正留下来的，只有整个 \(M\) 的外边界 \(\partial M\)。于是得到
+\[
+  \int_{\partial M}\omega=\int_M\dd\omega.
+\]
+分片边界、坐标重叠和光滑逼近需要技术处理；Sard 型定理和单位分解正是为这些技术服务。谢式理解是：Stokes 公式不是三维空间的特殊公式，而是“局部微分量累积后只在边界留下痕迹”的普遍因果律。
+\end{proofidea}
+
+\section{第一、二型积分与 Green-Gauss-Ostrogradski 公式}
+
+\begin{focus}
+第 49 讲把曲线曲面积分、向量场运算和三大公式集中起来，是多元积分学的计算核心。
+\end{focus}
+
+\begin{definition}[第二型曲线积分与通量]
+若 \(F\) 为向量场，\(\gamma\) 为曲线，则
+\[
+  \int_\gamma F\cdot\dd r=\int_a^b F(\gamma(t))\cdot\gamma'(t)\,\dd t.
+\]
+若 \(S\) 为定向曲面，则
+\[
+  \iint_S F\cdot n\,\dd S
+  =
+  \iint_D F(r(u,v))\cdot(r_u\times r_v)\,\dd u\,\dd v.
+\]
+\end{definition}
+
+\begin{theorem}[Green、Gauss、Stokes]
+\[
+  \oint_{\partial D}P\,\dd x+Q\,\dd y
+  =
+  \iint_D\left(\pd{Q}{x}-\pd{P}{y}\right)\dd x\,\dd y,
+\]
+\[
+  \iint_{\partial\Omega}F\cdot n\,\dd S
+  =
+  \iiint_\Omega \diver F\,\dd V,
+\]
+\[
+  \oint_{\partial S}F\cdot\dd r
+  =
+  \iint_S(\curl F)\cdot n\,\dd S.
+\]
+\end{theorem}
+
+\begin{method}[三大公式的微分形式写法]
+三条公式可以统一写成
+\[
+  \int_{\partial M}\omega=\int_M\dd\omega.
+\]
+在平面区域 \(D\subset\R^2\) 中，取
+\[
+  \omega=P\,\dd x+Q\,\dd y.
+\]
+则
+\[
+  \dd\omega
+  =
+  \left(\pd{Q}{x}-\pd{P}{y}\right)\dd x\wedge\dd y,
+\]
+这就是 Green 公式。对空间区域 \(\Omega\subset\R^3\)，把向量场
+\[
+  F=(P,Q,R)
+\]
+写成通量二形式
+\[
+  \omega=P\,\dd y\wedge\dd z+Q\,\dd z\wedge\dd x+R\,\dd x\wedge\dd y.
+\]
+则
+\[
+  \dd\omega=
+  \left(\pd{P}{x}+\pd{Q}{y}+\pd{R}{z}\right)
+  \dd x\wedge\dd y\wedge\dd z,
+\]
+对应 Gauss 公式。对定向曲面 \(S\)，仍取一形式
+\[
+  \omega=P\,\dd x+Q\,\dd y+R\,\dd z.
+\]
+此时 \(\dd\omega\) 拉回曲面后对应 \((\curl F)\cdot n\,\dd S\)，于是得到空间中的 Stokes 公式。
+\end{method}
+
+\begin{xie}
+微分形式的好处是把“公式名称”换成“次数变化”。一形式沿曲线积，二形式沿曲面积，三形式沿体积积；外微分 \(\dd\) 把局部变化升高一维，边界算子 \(\partial\) 把区域降低一维。Stokes 公式说的是这两个操作互为对偶：
+\[
+  \text{先微分再积区域}
+  =
+  \text{先取边界再积原形式}.
+\]
+这比分别背 Green、Gauss、Stokes 更接近于品课程后半段的统一思想。
+\end{xie}
+
+\begin{proofidea}
+Green 公式先在矩形 \(D=[a,b]\times[c,d]\) 上证明：
+\[
+  \iint_D \pd{Q}{x}\,\dd x\,\dd y
+  =
+  \int_c^d (Q(b,y)-Q(a,y))\,\dd y,
+\]
+这正是左右两条边上 \(Q\,\dd y\) 的贡献；同理
+\[
+  -\iint_D \pd{P}{y}\,\dd x\,\dd y
+  =
+  \int_a^b (P(x,c)-P(x,d))\,\dd x,
+\]
+对应下边和上边上 \(P\,\dd x\) 的贡献。四条边合起来就是边界积分。一般区域通过剖分成小矩形，内部公共边界方向相反而抵消。
+
+Gauss 公式同理。对长方体，\(\partial P/\partial x\) 积分后只剩左右两个面的通量差，\(\partial Q/\partial y\)、\(\partial R/\partial z\) 分别只剩前后、上下两组面的通量差。三组相加就是外边界总通量。一般区域由分割和逼近得到。
+
+Stokes 公式则把曲面参数化为 \(r(u,v)\)，曲面上的旋度积分被拉回参数域后化为 Green 公式。边界方向由曲面取向诱导。于是三条公式的证明结构完全一致：先在标准块上用 Newton-Leibniz，再用剖分让内部边界抵消。
+\end{proofidea}
+
+\section{Brouwer 不动点、Hilbert 空间与 Riesz 定理}
+
+\begin{focus}
+第 50 讲连接拓扑和泛函分析。这里不是数分二计算主线，保留核心思想即可。
+\end{focus}
+
+\begin{theorem}[Brouwer 不动点定理，简述]
+闭球到自身的连续映射至少有一个不动点。
+\end{theorem}
+
+\begin{definition}[Hilbert 空间]
+带内积的线性空间 \(H\) 若由范数 \(\norm{x}=\sqrt{\inner{x}{x}}\) 完备化，则称为 Hilbert 空间。
+\end{definition}
+
+\begin{theorem}[Riesz 表示定理，Hilbert 空间形式]
+Hilbert 空间 \(H\) 上每个连续线性泛函 \(L\) 都可唯一写成
+\[
+  L(x)=\inner{x}{y}
+\]
+的形式，其中 \(y\in H\)。
+\end{theorem}
+
+\begin{highview}
+这一讲为 Fourier 理论铺路。Fourier 系数本质上是函数在三角基方向上的内积，也就是 Hilbert 空间中的投影坐标。
+\end{highview}
+
+\begin{proofidea}
+Riesz 表示定理的 Hilbert 空间证明体现了“泛函由方向代表”的思想。若 \(L=0\)，取 \(y=0\)。若 \(L\ne0\)，则 \(\ker L\) 是闭超平面。取 \(z\notin\ker L\)，把 \(z\) 正交投影分解为
+\[
+  z=p+u,\qquad p\in\ker L,\quad u\perp\ker L.
+\]
+由于 \(L(p)=0\)，有 \(L(z)=L(u)\ne0\)。任意 \(x\in H\) 可分解为
+\[
+  x=\left(x-\frac{L(x)}{L(u)}u\right)+\frac{L(x)}{L(u)}u,
+\]
+括号内属于 \(\ker L\)，因此它与 \(u\) 正交。于是
+\[
+  \inner{x}{u}=\frac{L(x)}{L(u)}\inner{u}{u}.
+\]
+整理得
+\[
+  L(x)=\inner{x}{\frac{\overline{L(u)}}{\norm u^2}u}
+\]
+在实情形下省去共轭。唯一性来自：若 \(\inner{x}{y_1}=\inner{x}{y_2}\) 对所有 \(x\) 成立，取 \(x=y_1-y_2\) 即得 \(y_1=y_2\)。
+\end{proofidea}
+
+\section{偶数维球面切向量场与 L2、Linfty}
+
+\begin{focus}
+第 51 讲一方面继续 Stokes 应用，另一方面引出函数空间。对 Fourier 来说，最重要的是 \(L^2\) 与内积结构。
+\end{focus}
+
+\begin{definition}[\(L^p\) 空间]
+对 \(1\leq p<\infty\)，定义
+\[
+  L^p(X)=\left\{f:\int_X\abs{f}^p\,\dd\mu<\infty\right\},
+  \qquad
+  \norm{f}_p=\left(\int_X\abs{f}^p\,\dd\mu\right)^{1/p}.
+\]
+并定义
+\[
+  \norm{f}_\infty=\esssup_X\abs f.
+\]
+\end{definition}
+
+\begin{xie}
+\(L^2\) 的关键是内积
+\[
+  \inner{f}{g}=\int f\overline g.
+\]
+一旦有内积，就有正交、投影、勾股公式和 Fourier 系数。\(L^\infty\) 则控制一致有界性，常用于估计卷积和核。
+\end{xie}
+
+\begin{highview}
+于品把球面切向量场、Stokes 应用和 \(L^p\) 空间放在相邻位置，看似跨度大，实际都在讲“空间结构”。球面切向量场关心拓扑是否允许全局选择方向；\(L^2\) 关心函数能否在完备内积空间中分解；\(L^\infty\) 关心函数是否有统一幅度控制。后面的 Fourier 理论正是把函数看成 Hilbert 空间中的向量。
+\end{highview}
+
+\section{Hilbert 基、Fourier 级数定义与 L2 理论}
+
+\begin{focus}
+第 52 讲正式定义 Fourier 级数。三角函数系在 \(L^2\) 中构成正交系统，Fourier 系数就是投影系数。
+\end{focus}
+
+\begin{definition}[Fourier 系数]
+对 \(2\pi\)-周期函数 \(f\in L^2[-\pi,\pi]\)，定义
+\[
+  \hat f(n)=\frac1{2\pi}\int_{-\pi}^{\pi} f(x)e^{-inx}\,\dd x,\qquad n\in\Z.
+\]
+形式 Fourier 级数为
+\[
+  f(x)\sim \sum_{n\in\Z}\hat f(n)e^{inx}.
+\]
+\end{definition}
+
+\begin{theorem}[Bessel 不等式与 Parseval 等式]
+对正交归一系统，有
+\[
+  \sum_n \abs{\inner{f}{e_n}}^2\leq \norm f_2^2.
+\]
+若系统完备，则
+\[
+  \norm f_2^2=\sum_n \abs{\inner{f}{e_n}}^2.
+\]
+\end{theorem}
+
+\begin{proofidea}
+对有限正交组 \(e_1,\ldots,e_N\)，令
+\[
+  p_N=\sum_{n=1}^N\inner{f}{e_n}e_n.
+\]
+则 \(p_N\) 是 \(f\) 在张成空间上的正交投影，因为
+\[
+  \inner{f-p_N}{e_j}=0,\qquad j=1,\ldots,N.
+\]
+由勾股公式，
+\[
+  \norm f_2^2=\norm{p_N}_2^2+\norm{f-p_N}_2^2
+  \geq \norm{p_N}_2^2
+  =
+  \sum_{n=1}^N\abs{\inner{f}{e_n}}^2.
+\]
+令 \(N\to\infty\) 得 Bessel 不等式。若正交系统完备，则投影 \(p_N\) 在 \(L^2\) 中收敛到 \(f\)，余项范数趋于零，得到 Parseval 等式。Fourier 系数因此不是技巧，而是正交投影的坐标。
+\end{proofidea}
+
+\section{高维 Fourier 级数与绝对收敛}
+
+\begin{focus}
+第 53 讲把 \(L^2\) 理论推广到高维环面，并讨论绝对收敛时的好性质。
+\end{focus}
+
+\begin{definition}[高维 Fourier 系数]
+对 \(f\in L^2(\mathbb T^d)\)，定义
+\[
+  \hat f(k)=\frac1{(2\pi)^d}\int_{\mathbb T^d}f(x)e^{-i k\cdot x}\,\dd x,\qquad k\in\Z^d.
+\]
+\end{definition}
+
+\begin{proposition}[绝对收敛]
+若
+\[
+  \sum_{k\in\Z^d}\abs{\hat f(k)}<\infty,
+\]
+则 Fourier 级数一致收敛到一个连续函数，并可逐项积分；在更强正则条件下可逐项求导。
+\end{proposition}
+
+\begin{highview}
+高维情形的难点不在定义，而在求和方式。球形截断、矩形截断和核平均会给出不同的收敛问题。
+\end{highview}
+
+\begin{xie}
+高维 Fourier 级数的结构是把一维频率 \(n\) 换成格点频率 \(k\in\Z^d\)。频率方向不再只有正负两端，而是分布在格点空间中。因此“部分和”没有唯一自然顺序。矩形截断偏向坐标轴，球形截断偏向旋转对称，Fejér 型平均偏向稳定收敛。于品在这里强调高维情形，是为了提醒：Fourier 级数不仅是公式，还是频率空间中的几何组织。
+\end{xie}
+
+\section{Riemann-Lebesgue 引理、Dirichlet 核与 Fejér 核}
+
+\begin{focus}
+第 54 讲从频率观点看函数。高频振荡在积分中平均消失，核函数控制部分和的收敛。
+\end{focus}
+
+\begin{theorem}[Riemann-Lebesgue 引理]
+若 \(f\in L^1[-\pi,\pi]\)，则
+\[
+  \hat f(n)\to0,\qquad \abs n\to\infty.
+\]
+\end{theorem}
+
+\begin{proofidea}
+先对阶梯函数证明。若 \(f=\chi_{[a,b]}\)，则
+\[
+  \int_a^b e^{-inx}\,\dd x=\frac{e^{-ina}-e^{-inb}}{in}\to0.
+\]
+有限线性组合仍成立。一般 \(L^1\) 函数可用阶梯函数 \(s\) 在 \(L^1\) 范数下逼近，使
+\[
+  \norm{f-s}_1<\eps.
+\]
+于是
+\[
+  \left|\int (f-s)e^{-inx}\,\dd x\right|\leq\norm{f-s}_1<\eps.
+\]
+而 \(s\) 的 Fourier 系数趋于零，所以 \(f\) 的 Fourier 系数也趋于零。这个证明体现了高频振荡的平均抵消：正负震荡越来越快，只有不可积的奇异性才可能破坏这种消失。
+\end{proofidea}
+
+\begin{definition}[Dirichlet 核与 Fejér 核]
+\[
+  D_N(x)=\sum_{n=-N}^{N}e^{inx},
+  \qquad
+  F_N(x)=\frac1{N+1}\sum_{k=0}^{N}D_k(x).
+\]
+Fourier 部分和与 Cesàro 平均可写成卷积
+\[
+  S_Nf=f*D_N,\qquad
+  \sigma_N f=f*F_N.
+\]
+\end{definition}
+
+\begin{method}[两个核的显式公式]
+由等比数列求和，
+\[
+  D_N(x)=1+2\sum_{n=1}^N\cos nx
+  =
+  \frac{\sin\left((N+\frac12)x\right)}{\sin(x/2)}
+  \quad (x\notin2\pi\Z).
+\]
+Fejér 核是 Dirichlet 核的算术平均，化简为
+\[
+  F_N(x)=\frac1{N+1}
+  \left(\frac{\sin\left(\frac{N+1}{2}x\right)}{\sin(x/2)}\right)^2.
+\]
+因此
+\[
+  F_N(x)\geq0,\qquad
+  \frac1{2\pi}\int_{-\pi}^{\pi}F_N(x)\,\dd x=1.
+\]
+这两个公式解释了两种截断的差别：\(D_N\) 有强振荡，靠正负抵消；\(F_N\) 非负，像一个越来越尖的平均核。
+\end{method}
+
+\begin{example}[Dirichlet 核的脆弱性]
+部分和
+\[
+  S_Nf(x)=\frac1{2\pi}\int_{-\pi}^{\pi}f(x-t)D_N(t)\,\dd t
+\]
+看似只要 \(D_N\) 越来越集中就能收敛，但 \(D_N\) 不是非负核，而且
+\[
+  \int_{-\pi}^{\pi}\abs{D_N(t)}\,\dd t
+\]
+随 \(N\) 增长。这意味着很小的函数振荡可能被硬截断放大。Fejér 平均改用 \(F_N\)，保留总质量为一和向零集中，同时避免大幅负值抵消，所以能给出连续函数的一致收敛。
+\end{example}
+
+\begin{xie}
+Dirichlet 核负责“硬截断”，振荡强、正负抵消复杂；Fejér 核负责“平均截断”，非负且质量集中，因此收敛性质更稳。
+\end{xie}
+
+\begin{highview}
+核函数的思想是：Fourier 部分和不是神秘级数，而是卷积算子。研究收敛就转化为研究一族核是否近似单位。好的近似单位应满足三点：总质量为一，质量集中到零附近，远离零的部分趋小。Fejér 核满足非负性，因而容易控制；Dirichlet 核的 \(L^1\) 范数增长，导致逐点收敛问题更细、更脆弱。
+\end{highview}
+
+\section{Fourier 收敛定理与反例}
+
+\begin{focus}
+第 55 讲讨论逐点收敛。这里保留主线：不同正则性给出不同收敛结论，反例说明 \(L^1\) 层面不能期待过强结论。
+\end{focus}
+
+\begin{theorem}[Dirichlet 收敛定理，简述]
+若周期函数 \(f\) 分段光滑，则 Fourier 级数在连续点收敛到 \(f(x)\)，在跳跃点收敛到左右极限平均值。
+\end{theorem}
+
+\begin{theorem}[Fejér 定理]
+若 \(f\) 连续且 \(2\pi\)-周期，则 Fourier 级数的 Cesàro 平均 \(\sigma_N f\) 一致收敛到 \(f\)。
+\end{theorem}
+
+\begin{highview}
+Fourier 收敛理论的核心问题是：部分和算子是否有良好控制。核的 \(L^1\) 范数、正性和集中性决定了可用的收敛定理。
+\end{highview}
+
+\begin{proofidea}
+Dirichlet 收敛定理的证明同样是核分析。利用
+\[
+  \frac1{2\pi}\int_{-\pi}^{\pi}D_N(t)\,\dd t=1,
+\]
+可把误差写成
+\[
+  S_Nf(x)-\frac{f(x+0)+f(x-0)}2
+  =
+  \frac1{2\pi}\int_{0}^{\pi}
+  \left[f(x+t)+f(x-t)-f(x+0)-f(x-0)\right]D_N(t)\,\dd t.
+\]
+若 \(f\) 分段光滑，括号内的函数在 \(t=0\) 附近可写成 \(t\) 乘以有界函数；而
+\[
+  D_N(t)=\frac{\sin((N+\frac12)t)}{\sin(t/2)}.
+\]
+除去 \(t=0\) 的奇性后，剩下的是一个 \(L^1\) 函数乘高频正弦。由 Riemann-Lebesgue 引理，积分趋于零。这个证明显示：Dirichlet 定理不是“核好”，而是函数正则性足以抵消核的坏振荡。
+\end{proofidea}
+
+\begin{proofidea}
+Fejér 定理的证明按近似单位展开。写
+\[
+  \sigma_N f(x)-f(x)=\frac1{2\pi}\int_{-\pi}^{\pi}\bigl(f(x-t)-f(x)\bigr)F_N(t)\,\dd t.
+\]
+因为 \(f\) 在紧区间上连续，所以一致连续。给定 \(\eps>0\)，取 \(\delta\)，使 \(\abs t<\delta\) 时
+\[
+  \abs{f(x-t)-f(x)}<\eps
+\]
+对所有 \(x\) 成立。积分分成 \(\abs t<\delta\) 和 \(\abs t\geq\delta\)。近处部分由 \(\eps\) 控制；远处部分利用 Fejér 核质量向零集中，积分趋于零。非负性保证不会出现 Dirichlet 核那样的大幅抵消问题。这说明 Cesàro 平均比直接部分和稳定。
+\end{proofidea}
+
+\begin{example}[Fejér 平均的具体效果]
+设
+\[
+  f(x)=\abs{\sin x}.
+\]
+这是连续周期函数，但在 \(0,\pi\) 等点不可微。直接 Fourier 部分和仍需额外分析，而 Fejér 定理立即给出
+\[
+  \sigma_Nf\to f
+\]
+一致收敛。原因不是 \(f\) 特别光滑，而是 Cesàro 平均把前 \(N\) 个部分和再平均一次，等价于用非负近似单位 \(F_N\) 做卷积。对复习来说，这个例子说明：Fejér 定理的假设只要连续性，而 Dirichlet 型逐点定理通常还要分段光滑或有界变差等正则性。
+\end{example}
+
+\section{Bernstein 定理与等分布问题中的 Fourier 方法}
+
+\begin{focus}
+第 56 讲展示 Fourier 级数的应用。等分布问题把序列分布转化为所有非零频率上的指数和衰减。
+\end{focus}
+
+\begin{theorem}[Weyl 等分布判别，Fourier 形式]
+序列 \(x_n\in[0,1]\) 等分布，当且仅当对每个非零整数 \(k\)，
+\[
+  \frac1N\sum_{n=1}^N e^{2\pi i kx_n}\to0.
+\]
+\end{theorem}
+
+\begin{proofidea}
+先对三角多项式验证平均收敛，再用 Weierstrass 或 Fejér 逼近把一般连续函数化为三角多项式。Fourier 系数把空间分布问题转化为频率消失问题。
+\end{proofidea}
+
+\begin{xie}
+Weyl 判别的因果分解是：空间分布是否均匀，本来要检查所有区间或所有连续测试函数的平均；Fourier 把测试函数分解成频率 \(e^{2\pi ikx}\)。零频率给出平均质量，非零频率检测偏差。若所有非零频率平均都消失，则任何三角多项式测试都看不出偏差；再由逼近定理推广到连续函数。于是“均匀分布”被转化为“所有非零频率消失”。
+\end{xie}
+
+\begin{theorem}[Bernstein 型绝对收敛判据]
+若 \(f\) 是圆周上的 Holder 连续函数，指数 \(\alpha>1/2\)，则它的 Fourier 级数绝对收敛：
+\[
+  \sum_{n\in\Z}\abs{\hat f(n)}<\infty .
+\]
+\end{theorem}
+
+\begin{proofidea}
+这个定理的证明体现“光滑性换频率衰减”。设 \(\omega_f(h)\leq C\abs h^\alpha\)。由
+\[
+  \hat f(n)(e^{inh}-1)=\frac1{2\pi}\int_{-\pi}^{\pi}\bigl(f(x-h)-f(x)\bigr)e^{-inx}\,\dd x
+\]
+可得 \(\abs{\hat f(n)}\abs{e^{inh}-1}\leq C\abs h^\alpha\)。单独取 \(h\sim1/n\) 只能得到 \(\abs{\hat f(n)}=O(n^{-\alpha})\)，还不足以求和；Bernstein 的关键是把频率按二进制块分组，用正交性估计每一块：
+\[
+  \sum_{2^m\leq \abs n<2^{m+1}}\abs{\hat f(n)}
+  \leq
+  \bigl(2^m\bigr)^{1/2}
+  \left(\sum_{2^m\leq\abs n<2^{m+1}}\abs{\hat f(n)}^2\right)^{1/2}.
+\]
+Holder 控制给出高频尾部的 \(L^2\) 衰减，右端按 \(2^{-m(\alpha-1/2)}\) 求和收敛。这就是为什么阈值出现在 \(1/2\)：一半来自每个频率块的个数，一半来自光滑性给出的衰减。
+\end{proofidea}
+
+\begin{example}[无理旋转的等分布]
+若 \(\alpha\notin\mathbb Q\)，则 \(x_n=n\alpha\pmod1\) 等分布。由 Weyl 判别，只需看
+\[
+  \frac1N\sum_{n=1}^{N}e^{2\pi i k n\alpha}
+  =
+  \frac{e^{2\pi i k\alpha}(1-e^{2\pi i kN\alpha})}{N(1-e^{2\pi i k\alpha})}.
+\]
+当 \(k\ne0\) 时，分母不为零，分子有界，因此平均趋于零。
+\end{example}
+
+\begin{example}[二次序列的等分布骨架]
+若 \(\alpha\notin\mathbb Q\)，序列
+\[
+  x_n=n^2\alpha\pmod1
+\]
+也等分布。Weyl 判别要求估计
+\[
+  \frac1N\sum_{n=1}^N e^{2\pi i k n^2\alpha}.
+\]
+这不再是等比数列。标准做法是对指数和平方，再作差分：
+\[
+  \left|\sum_{n=1}^N a_n\right|^2
+  \leq
+  N\sum_{|h|<N}\left|\sum_{n}a_{n+h}\overline{a_n}\right|.
+\]
+当 \(a_n=e^{2\pi i k n^2\alpha}\) 时，差分项含有
+\[
+  a_{n+h}\overline{a_n}
+  =
+  e^{2\pi i k(2hn+h^2)\alpha},
+\]
+它重新变成线性指数和。无理性使这些线性和平均消失，从而推出二次序列等分布。这里的思想是：高次相位通过差分降阶，最终交给 Weyl 判别处理。
+\end{example}
+
+\section{Roth 三项等差数列定理与课程收束}
+
+\begin{focus}
+第 57 讲把 Fourier 方法推向组合数论。完整 Roth 定理超出数分二常规范围，本版只保留“频率分解检测结构”的思想。
+\end{focus}
+
+\begin{highview}
+Roth 定理的基本哲学是：若集合没有三项等差数列，则它的某些 Fourier 系数必须异常大；若所有非零频率都小，则集合呈伪随机分布，反而会产生预期数量的三项等差数列。于是证明在“结构”和“随机”之间迭代。
+\end{highview}
+
+\begin{method}[三项等差数列的 Fourier 计数]
+在循环群 \(\Z_N\) 上取规范化 Fourier 变换
+\[
+  \hat f(r)=\frac1N\sum_{x\in\Z_N}f(x)e^{-2\pi irx/N}.
+\]
+三项等差数列的规范化计数为
+\[
+  T(f)=\frac1{N^2}\sum_{x,d\in\Z_N}f(x)f(x+d)f(x+2d).
+\]
+把每个 \(f\) 展成 Fourier 级数并对 \(x,d\) 求平均，只有满足
+\[
+  r+s+t=0,\qquad s+2t=0
+\]
+的频率留下，因此
+\[
+  T(f)=\sum_{r\in\Z_N}\hat f(r)^2\hat f(-2r).
+\]
+零频率项是 \(\hat f(0)^3\)。若 \(f=\chi_A\)，且 \(A\) 的密度为 \(\alpha\)，则零频率给出主项 \(\alpha^3\)。
+\end{method}
+
+\begin{proofidea}
+Roth 证明的第一步是反证式的结构分解。若 \(A\subset\Z_N\) 密度为 \(\alpha\)，而三项等差数列数量远小于 \(\alpha^3N^2\)，则上面的计数公式说明非零频率项必须抵消掉零频率主项：
+\[
+  \left|\sum_{r\ne0}\hat{\chi_A}(r)^2\hat{\chi_A}(-2r)\right|
+\]
+不能太小。由 Parseval 不等式可推出至少存在一个非零频率 \(r\)，使 \(\abs{\hat{\chi_A}(r)}\) 偏大。大 Fourier 系数意味着 \(A\) 在某个线性相位上分布不均匀；把这个不均匀性转成一个较长算术级数上的密度增量，便得到新的集合 \(A'\)，其密度大于 \(\alpha\)。重复这个过程，密度不断增加，不可能无限进行，于是原集合必须含有三项等差数列。
+\end{proofidea}
+
+\begin{xie}
+这里的“方程变换”不是微分方程中的变量代换，而是把组合方程
+\[
+  x,\ x+d,\ x+2d\in A
+\]
+变成频率约束
+\[
+  r+s+t=0,\qquad s+2t=0.
+\]
+空间中的结构由 Fourier 正交性自动筛出。零频率代表随机主项，非零频率代表偏差；若偏差都小，则结构按随机模型出现；若结构没有出现，偏差必然集中在某个频率上。这个思路和前面换元公式、Stokes 公式在精神上相同：先把原问题推到更合适的语言中，再让主项和误差分离。
+\end{xie}
+
+\begin{proofidea}
+课程在这里形成闭环。微分学训练局部线性化；测度积分训练可数稳定性与极限交换；Stokes 公式训练边界与内部的转换；Fourier 训练函数的频率分解。Roth 定理说明 Fourier 分解不仅是分析工具，也能识别离散结构。
+\end{proofidea}
+
+\section*{删减说明与本版扩写位置}
+\addcontentsline{toc}{section}{删减说明与本版扩写位置}
+
+\begin{keep}
+本版仍压缩了以下内容：各讲作业和习题课、Möbius 带的详细拓扑讨论、Sard 定理完整证明、Brouwer 不动点定理证明、Riesz 定理完整泛函分析证明、Fourier 逐点收敛反例细节、Roth 定理完整证明。保留它们的原因和位置，是为了维持于品课程从微分几何到测度积分再到 Fourier 的大结构。
+
+本次扩写已经落实四处。第一，第 33--36 讲加入坐标变换、曲面局部图像、原像切空间和约束极值例题。第二，第 47 讲补入子流形积分的参数化三步法、球面面积元和单位分解思想。第三，第 49 讲把 Green、Gauss、Stokes 用微分形式统一为 \(\int_{\partial M}\omega=\int_M\dd\omega\)。第四，第 54--56 讲补入 Dirichlet 核、Fejér 核的显式公式、Dirichlet 与 Fejér 收敛证明骨架，以及无理旋转和二次序列等分布的例题。
+\end{keep}
+
+\end{document}

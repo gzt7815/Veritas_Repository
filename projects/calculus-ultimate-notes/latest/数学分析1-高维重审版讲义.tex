@@ -1,0 +1,1983 @@
+\documentclass[UTF8,zihao=-4]{ctexart}
+
+\usepackage[a4paper,margin=2.0cm,headheight=16pt,headsep=0.28cm,footskip=0.82cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{hyperref}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,patterns}
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.16em}
+\linespread{1.15}
+\allowdisplaybreaks[2]
+\setlist[enumerate]{leftmargin=2.15em,itemsep=0.12em,topsep=0.20em}
+\setlist[itemize]{leftmargin=2.0em,itemsep=0.10em,topsep=0.16em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{数学分析 1：高维重审版}
+\rhead{完备性、紧性、线性化与积分结构}
+\cfoot{\thepage}
+\numberwithin{equation}{section}
+
+\newtheoremstyle{notestyle}{0.55em}{0.55em}{\normalfont}{0pt}{\bfseries}{.}{0.5em}{}
+\theoremstyle{notestyle}
+\newtheorem{definition}{定义}[section]
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}{引理}[section]
+\newtheorem{proposition}{命题}[section]
+\newtheorem{example}{例}[section]
+\newtheorem{method}{方法}[section]
+\newtheorem{remark}{注记}[section]
+
+\newenvironment{focus}{\par\medskip\noindent\textbf{本讲主线}\quad\ignorespaces}{\par\medskip}
+\newenvironment{keep}{\par\medskip\noindent\textbf{保留与删减}\quad\ignorespaces}{\par\medskip}
+\newenvironment{xie}{\par\medskip\noindent\textbf{谢式公式化}\quad\ignorespaces}{\par\medskip}
+\newenvironment{highview}{\par\medskip\noindent\textbf{高维重审}\quad\ignorespaces}{\par\medskip}
+\newenvironment{proofidea}{\par\medskip\noindent\textbf{证明骨架}\quad\ignorespaces}{\par\medskip}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\inner}[2]{\left\langle #1,#2\right\rangle}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\osc}{osc}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\spanop}{span}
+
+\title{\bfseries 数学分析 1 高维重审版讲义\\{\large 以于品老师 1--29 讲为骨架，补入谢锡麟式结构、证明与图示}}
+\author{\parbox{0.88\textwidth}{\centering
+目标：不是初学式铺陈，而是把一元分析放回度量空间、完备性、函数空间、线性化、逼近与积分结构中重新审视。}}
+\date{2026 年 7 月}
+
+\begin{document}
+\maketitle
+
+\section*{说明}
+
+上一版偏向逐讲目录化，因此虽然覆盖了于品老师数学分析 1 的 29 讲，却仍然像提纲而不像讲义。本版保留目录骨架，但不再照搬目录顺序堆条目，而是用几条高维主线把内容重新组织起来：实数的本质是完备化，极限的本质是尾部直径塌缩，连续性的本质是拓扑结构相容，导数的本质是局部线性化，积分的本质是用简单对象逼近复杂对象，Stieltjes 与振荡积分则把一元微积分推向测度和 Fourier 分析。
+
+本版仍对作业题、历史注记和少数选读扩展作压缩处理，但不删去主干内容。与上一版相比，重点补入若干证明：区间套与确界、Bolzano-Weierstrass、Banach 不动点、连续性的序列刻画、紧致集上一致连续、Weierstrass 判别、Rolle-Lagrange 中值定理、Darboux 定理、Taylor 公式、Darboux 可积判别、Newton-Leibniz、Riemann 可积的 Lebesgue 判别、Picard-Lindelof 思路等。证明采用“骨架证明”而非初学教材式细碎推演。
+
+\tableofcontents
+\newpage
+
+\section*{高维重审：四条主线}
+\addcontentsline{toc}{section}{高维重审：四条主线}
+
+\begin{highview}
+数学分析 1 表面上讲的是实数、一元函数、级数、微分和积分。高维视角下，它实际在训练四种结构判断：
+\[
+\begin{array}{ccl}
+\text{完备性} &:& \text{Cauchy 对象是否真的收敛到空间内部;}\\
+\text{紧性} &:& \text{局部信息能否被有限信息控制;}\\
+\text{线性化} &:& \text{非线性对象能否在局部被线性主部替代;}\\
+\text{逼近与对偶} &:& \text{复杂函数能否由简单函数、级数或积分核逼近。}
+\end{array}
+\]
+谢锡麟式处理的价值正在这里：不把公式当作孤立技巧，而把公式看成结构变换。
+\end{highview}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,scale=0.92]
+  \tikzset{box/.style={draw,rounded corners=2pt,minimum width=2.9cm,minimum height=0.82cm,align=center}}
+  \tikzset{lab/.style={font=\scriptsize,fill=white,inner sep=1pt}}
+  \node[box] (real) at (0,2.2) {实数\\完备化};
+  \node[box] (metric) at (4.7,2.2) {度量空间};
+  \node[box] (compact) at (9.4,2.2) {紧性\\有限化};
+  \node[box] (linear) at (0,0) {导数\\线性化};
+  \node[box] (approx) at (4.7,0) {级数\\一致逼近};
+  \node[box] (integral) at (9.4,0) {积分\\对偶};
+  \draw[->] (real) -- node[lab,above] {Cauchy} (metric);
+  \draw[->] (metric) -- node[lab,above] {开覆盖} (compact);
+  \draw[->] (compact) -- node[lab,right] {有限控制} (integral);
+  \draw[->] (real) -- node[lab,left] {局部极限} (linear);
+  \draw[->] (linear) -- node[lab,below] {Taylor} (approx);
+  \draw[->] (approx) -- node[lab,below] {Riemann 和} (integral);
+  \draw[->,dashed] (metric) -- node[lab,right] {函数空间} (approx);
+\end{tikzpicture}
+\caption{数学分析 1 的高维结构图}
+\end{figure}
+
+\begin{proofidea}
+全书的证明策略可以压缩成三类：
+\[
+\begin{array}{lll}
+\text{二分/嵌套} & \Rightarrow & \text{从有界性得到收敛子列或存在点;}\\
+\text{有限覆盖} & \Rightarrow & \text{把局部估计升级为整体估计;}\\
+\text{一致控制} & \Rightarrow & \text{交换极限、求和、积分、求导的合法性。}
+\end{array}
+\]
+后面每个证明都应被放回这三类策略中理解。
+\end{proofidea}
+
+\section{实数的公理化描述}
+
+\begin{focus}
+实数不是“直线上所有点”的直观名称，而是一个满足代数、序、Archimedes 性与完备性的结构。
+\end{focus}
+
+\begin{definition}[实数公理结构]
+实数系统可概括为
+\[
+  (\R,+,\cdot,\leq)
+  =
+  \text{有序域}
+  +\text{Archimedes 公理}
+  +\text{完备性公理}.
+\]
+有序域要求加法、乘法构成域，序关系与加法和乘法相容：
+\[
+  x\leq y\Rightarrow x+z\leq y+z,\qquad
+  0\leq x,\ 0\leq y\Rightarrow 0\leq xy.
+\]
+Archimedes 公理写为
+\[
+  \forall x>0,\ \forall y\in\R,\ \exists n\in\N,\qquad nx\geq y.
+\]
+\end{definition}
+
+\begin{xie}
+本讲的公式核心是
+\[
+  \Q\hookrightarrow\R,\qquad
+  \text{有序域}\not\Rightarrow\text{实数},\qquad
+  \text{完备性补足极限存在}.
+\]
+有理数满足有序域和 Archimedes 性，但不完备；\(\sqrt2\)、\(e\)、\(\pi\) 的严格存在性都要依赖完备化。
+\end{xie}
+
+\section{区间套公理、确界原理、距离空间}
+
+\begin{focus}
+完备性可以通过区间套、确界、单调收敛、Cauchy 收敛等多种语言表达。距离空间则把“接近”从实数推广到一般空间。
+\end{focus}
+
+\begin{theorem}[区间套公理]
+若闭区间列满足
+\[
+  [a_1,b_1]\supset [a_2,b_2]\supset\cdots,\qquad b_n-a_n\to0,
+\]
+则存在唯一 \(x_*\in\R\)，使得
+\[
+  \bigcap_{n=1}^{\infty}[a_n,b_n]=\{x_*\}.
+\]
+\end{theorem}
+
+\begin{proof}
+\(\{a_n\}\) 单调递增，\(\{b_n\}\) 单调递减，且任意左端点不超过任意右端点。令
+\[
+  x_*=\sup\{a_n:n\in\N\}.
+\]
+每个 \(b_m\) 都是 \(\{a_n\}\) 的上界，所以 \(a_m\leq x_*\leq b_m\)，于是 \(x_*\) 属于所有闭区间。若 \(y\) 也属于所有闭区间，则
+\[
+  |y-x_*|\leq b_n-a_n\to0,
+\]
+故 \(y=x_*\)。存在性来自确界，唯一性来自区间直径趋零。
+\end{proof}
+
+\begin{definition}[确界]
+若 \(E\subset\R\) 非空有上界，且 \(M\) 满足
+\[
+  x\leq M,\quad \forall x\in E,
+  \qquad
+  \forall\eps>0,\ \exists x_\eps\in E,\quad M-\eps<x_\eps\leq M,
+\]
+则 \(M=\sup E\)。
+\end{definition}
+
+\begin{highview}
+确界、区间套、单调收敛和 Cauchy 完备性是同一完备性原则的不同投影。确界强调序，区间套强调几何，Cauchy 强调距离。进入一般度量空间后，序结构通常消失，仍然能保留下来的就是 Cauchy 完备性。
+\end{highview}
+
+\begin{definition}[距离空间]
+集合 \(X\) 上的函数 \(d:X\times X\to\R_{\geq0}\) 若满足正定、对称和三角不等式，则 \((X,d)\) 为距离空间。
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[xscale=4.6,yscale=1.1,>=Latex]
+  \draw[->] (0,0) -- (1.1,0);
+  \foreach \a/\b/\y in {0.12/1.00/0.0,0.25/0.88/0.35,0.38/0.74/0.70,0.48/0.66/1.05}{
+    \draw[thick] (\a,\y) -- (\b,\y);
+    \fill (\a,\y) circle (0.8pt);
+    \fill (\b,\y) circle (0.8pt);
+  }
+  \draw[dashed] (0.57,-0.25) -- (0.57,1.35);
+  \node[below] at (0.57,-0.25) {$x_*$};
+  \node at (0.57,1.6) {闭区间不断嵌套并收缩到唯一点};
+\end{tikzpicture}
+\caption{区间套公理的几何图像}
+\end{figure}
+
+\section{实数的构造：Dedekind 分割}
+
+\begin{focus}
+Dedekind 分割说明无理数可以由有理数内部的“切口”构造出来。
+\end{focus}
+
+\begin{definition}[Dedekind 分割]
+\((A,B)\) 是 \(\Q\) 的 Dedekind 分割，若
+\[
+  A\cup B=\Q,\quad A\cap B=\varnothing,\quad
+  a<b\quad(\forall a\in A,\ \forall b\in B),
+\]
+且 \(A\) 无最大元。每一个分割代表一个实数。
+\end{definition}
+
+\begin{proofidea}
+Dedekind 构造的关键不是先知道无理数在哪里，而是先规定切口之间如何比较和运算。比较由包含给出：\(A_1\subset A_2\) 表示第一个切口不超过第二个切口。加法由
+\[
+  A_1+A_2=\{a_1+a_2:a_1\in A_1,\ a_2\in A_2\}
+\]
+再取向下闭包得到。乘法在正切口上类似定义，再用符号扩张。完备性来自“切口族的上确界仍由切口给出”。因此 \(\R\) 不是凭空添加点，而是把 \(\Q\) 的所有可能边界一次性补齐。
+\end{proofidea}
+
+\begin{example}[\(\sqrt2\)]
+\[
+  A=\{q\in\Q:q<0\text{ 或 }q^2<2\},\qquad
+  B=\{q\in\Q:q>0,\ q^2>2\}.
+\]
+该切口对应 \(\sqrt2\)。
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[xscale=3.4,yscale=1,>=Latex]
+  \draw[->] (-1.2,0) -- (2.25,0) node[below] {$\Q$};
+  \draw[fill=gray!18,draw=none] (-1.1,-0.06) rectangle (0.72,0.06);
+  \draw[fill=gray!45,draw=none] (0.72,-0.06) rectangle (2.05,0.06);
+  \draw[thick] (0.72,-0.2) -- (0.72,0.2);
+  \node[above] at (-0.15,0.07) {$A$};
+  \node[above] at (1.42,0.07) {$B$};
+  \node[below] at (0.72,-0.2) {切口};
+\end{tikzpicture}
+\caption{Dedekind 分割把无理数作为有理数的边界构造出来}
+\end{figure}
+
+\begin{keep}
+作业中的可数与不可数、Schroeder-Bernstein 定理只保留为集合论工具，不展开成完整集合论章节。
+\end{keep}
+
+\section{极限、级数、Cauchy 列、距离空间中的收敛}
+
+\begin{focus}
+数列极限是所有极限概念的模板。距离空间把 \(|x_n-a|\to0\) 改写成 \(d(x_n,a)\to0\)。
+\end{focus}
+
+\begin{definition}[距离空间中的收敛]
+在距离空间 \((X,d)\) 中，
+\[
+  x_n\to x
+  \quad\Longleftrightarrow\quad
+  \forall\eps>0,\ \exists N_\eps,\quad d(x_n,x)<\eps,\ \forall n>N_\eps.
+\]
+\end{definition}
+
+\begin{definition}[Cauchy 列]
+\[
+  \{x_n\}\text{ 是 Cauchy 列}
+  \quad\Longleftrightarrow\quad
+  \forall\eps>0,\ \exists N_\eps,\quad d(x_n,x_m)<\eps,\ \forall m,n>N_\eps.
+\]
+\end{definition}
+
+\begin{definition}[级数]
+\[
+  \sum_{n=1}^{\infty}a_n\text{ 收敛}
+  \quad\Longleftrightarrow\quad
+  s_N=\sum_{n=1}^{N}a_n\text{ 收敛}.
+\]
+\end{definition}
+
+\begin{xie}
+极限定义给候选点；Cauchy 判别只看尾部内部振幅：
+\[
+  \exists\lim x_n
+  \Longleftrightarrow
+  \diam\{x_n:n>N\}\to0
+\]
+在完备空间中成立。
+\end{xie}
+
+\begin{theorem}[级数的 Cauchy 判别]
+在完备赋范空间中，级数 \(\sum_{n=1}^{\infty}x_n\) 收敛，当且仅当
+\[
+  \forall\eps>0,\ \exists N,\quad
+  \left\|\sum_{k=m}^{n}x_k\right\|<\eps,\qquad n\geq m\geq N.
+\]
+\end{theorem}
+
+\begin{proof}
+令 \(s_n=\sum_{k=1}^n x_k\)。级数收敛等价于部分和列 \(\{s_n\}\) 收敛。由于空间完备，收敛等价于 Cauchy。又
+\[
+  s_n-s_{m-1}=\sum_{k=m}^{n}x_k,
+\]
+所以部分和列的 Cauchy 条件正是尾和任意小。
+\end{proof}
+
+\section{Cauchy 判别、向量序列、Bolzano-Weierstrass、e 的定义}
+
+\begin{focus}
+本讲把实数中的 Cauchy 原理推广到向量序列，并用级数构造 \(e\)。绝对收敛和控制判别法是后续函数级数的基础。
+\end{focus}
+
+\begin{theorem}[向量序列收敛]
+对 \(x_n=(x_n^1,\ldots,x_n^d)\in\R^d\)，
+\[
+  x_n\to x
+  \quad\Longleftrightarrow\quad
+  x_n^j\to x^j,\quad j=1,\ldots,d.
+\]
+\end{theorem}
+
+\begin{theorem}[Bolzano-Weierstrass 列紧性定理]
+\(\R^d\) 中任意有界序列存在收敛子列。
+\end{theorem}
+
+\begin{proof}
+有界序列全落在某个闭立方体 \(Q_0\) 中。把 \(Q_0\) 等分成 \(2^d\) 个小闭立方体，其中至少一个含有无穷多个序列项，记为 \(Q_1\)。继续二分，得到
+\[
+  Q_0\supset Q_1\supset Q_2\supset\cdots,\qquad \diam Q_k\to0,
+\]
+且每个 \(Q_k\) 含有无穷多个序列项。依次选取指标 \(n_k>n_{k-1}\)，使 \(x_{n_k}\in Q_k\)。嵌套闭立方体交于唯一点 \(x_*\)，并且
+\[
+  \|x_{n_k}-x_*\|\leq \diam Q_k\to0.
+\]
+故得到收敛子列。
+\end{proof}
+
+\begin{definition}[\(e\)]
+\[
+  e:=\sum_{n=0}^{\infty}\frac1{n!}.
+\]
+更一般地，
+\[
+  \exp x:=\sum_{n=0}^{\infty}\frac{x^n}{n!}.
+\]
+\end{definition}
+
+\begin{method}[Weierstrass 控制判别]
+若 \(|a_n|\leq M_n\) 且 \(\sum M_n\) 收敛，则 \(\sum a_n\) 绝对收敛。
+\end{method}
+
+\section{指数函数与三角函数的构造}
+
+\begin{focus}
+指数函数和三角函数不再依赖几何直观，而由幂级数严格定义，并由代数性质推出基本恒等式。
+\end{focus}
+
+\begin{definition}[幂级数定义]
+\[
+  \exp z=\sum_{n=0}^{\infty}\frac{z^n}{n!},\qquad
+  \cos x=\sum_{n=0}^{\infty}(-1)^n\frac{x^{2n}}{(2n)!},
+\]
+\[
+  \sin x=\sum_{n=0}^{\infty}(-1)^n\frac{x^{2n+1}}{(2n+1)!}.
+\]
+\end{definition}
+
+\begin{theorem}[代数性质]
+\[
+  \exp(z+w)=\exp z\,\exp w,\qquad
+  (\exp x)'=\exp x,\qquad
+  \sin' x=\cos x,\quad \cos' x=-\sin x.
+\]
+\end{theorem}
+
+\begin{proofidea}
+核心是绝对收敛保证 Cauchy 乘积合法：
+\[
+  \left(\sum_{n\ge0}\frac{z^n}{n!}\right)
+  \left(\sum_{m\ge0}\frac{w^m}{m!}\right)
+  =
+  \sum_{k\ge0}\sum_{n+m=k}\frac{z^nw^m}{n!m!}
+  =
+  \sum_{k\ge0}\frac{(z+w)^k}{k!}.
+\]
+求导则由幂级数在任意紧区间上一致收敛和逐项求导得到。这正是“控制判别法允许交换运算”的第一次系统使用。
+\end{proofidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05,>=Latex]
+  \draw[->] (-3.2,0) -- (3.2,0) node[below] {$x$};
+  \draw[->] (0,-1.4) -- (0,1.6) node[left] {$y$};
+  \draw[domain=-3.05:3.05,smooth,thick] plot(\x,{sin(70*\x)});
+  \draw[domain=-3.05:3.05,smooth,dashed] plot(\x,{cos(70*\x)});
+  \node[right] at (2.4,0.85) {$\sin x$};
+  \node[right] at (2.4,-0.55) {$\cos x$};
+\end{tikzpicture}
+\caption{三角函数可由级数和微分方程刻画}
+\end{figure}
+
+\begin{keep}
+双指标级数求和只保留 Fubini 型交换的安全条件：绝对收敛时可交换求和。
+\end{keep}
+
+\section{乘积极数、zeta 函数、振荡级数、完备空间与 Picard 不动点}
+
+\begin{focus}
+本讲跨度很大：一边研究乘积极数和振荡级数收敛，另一边引入完备距离空间和压缩映像定理。这是后续微分方程和函数空间方法的起点。
+\end{focus}
+
+\begin{definition}[乘积极数]
+\[
+  \prod_{n=1}^{\infty}(1+a_n)
+\]
+收敛通常转化为研究
+\[
+  \sum_{n=1}^{\infty}\log(1+a_n).
+\]
+\end{definition}
+
+\begin{method}[Dirichlet 与 Abel 判别]
+若部分和 \(A_N=\sum_{n=1}^{N}a_n\) 有界，且 \(b_n\downarrow0\)，则
+\[
+  \sum_{n=1}^{\infty}a_n b_n
+\]
+收敛。Abel 判别则用单调有界的 \(b_n\) 替代趋零情形。
+\end{method}
+
+\begin{definition}[完备距离空间]
+若 \(X\) 中任意 Cauchy 列都收敛到 \(X\) 中一点，则 \((X,d)\) 完备。
+\end{definition}
+
+\begin{theorem}[Banach 压缩映像定理]
+若 \((X,d)\) 完备，且 \(T:X\to X\) 满足
+\[
+  d(Tx,Ty)\leq qd(x,y),\qquad 0<q<1,
+\]
+则 \(T\) 有唯一不动点 \(x_*\)，且迭代 \(x_{n+1}=Tx_n\) 收敛到 \(x_*\)。
+\end{theorem}
+
+\begin{proof}
+由压缩性，
+\[
+  d(x_{n+1},x_n)\leq q^n d(x_1,x_0).
+\]
+于是对 \(m>n\)，
+\[
+  d(x_m,x_n)
+  \leq \sum_{k=n}^{m-1}d(x_{k+1},x_k)
+  \leq \frac{q^n}{1-q}d(x_1,x_0)\to0.
+\]
+所以 \(\{x_n\}\) 是 Cauchy 列。完备性给出极限 \(x_*\in X\)。连续性由压缩性推出，因此
+\[
+  Tx_*=\lim Tx_n=\lim x_{n+1}=x_*.
+\]
+若 \(y_*\) 也是不动点，则
+\[
+  d(x_*,y_*)=d(Tx_*,Ty_*)\leq qd(x_*,y_*),
+\]
+只能 \(d(x_*,y_*)=0\)。唯一性成立。
+\end{proof}
+
+\begin{highview}
+Picard 方法把“求解方程”改写成“找映射不动点”。这比初等微积分中的代数求根更高一层：常微分方程、积分方程、隐函数定理都可在合适的函数空间中统一成不动点问题。
+\end{highview}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex,scale=0.95]
+  \node[draw,minimum width=2.5cm,minimum height=0.72cm] (a) at (0,0) {$x_0$};
+  \node[draw,minimum width=2.5cm,minimum height=0.72cm] (b) at (3.2,0) {$x_1=Tx_0$};
+  \node[draw,minimum width=2.5cm,minimum height=0.72cm] (c) at (6.6,0) {$x_2=Tx_1$};
+  \node[draw,minimum width=2.5cm,minimum height=0.72cm] (d) at (9.6,0) {$x_*$};
+  \draw[->] (a) -- (b);
+  \draw[->] (b) -- (c);
+  \draw[->] (c) -- (d);
+  \node at (4.8,-0.85) {压缩使迭代距离按几何级数衰减};
+\end{tikzpicture}
+\caption{Picard 迭代与压缩映像}
+\end{figure}
+
+\section{函数的连续性}
+
+\begin{focus}
+连续性是极限与函数值相容。它既有 \(\eps-\delta\) 表达，也有序列表达。
+\end{focus}
+
+\begin{definition}[连续]
+\[
+  f\text{ 在 }x_0\text{ 连续}
+  \quad\Longleftrightarrow\quad
+  \forall\eps>0,\ \exists\delta>0,\ |x-x_0|<\delta\Rightarrow |f(x)-f(x_0)|<\eps.
+\]
+\end{definition}
+
+\begin{theorem}[Heine 连续性]
+\[
+  f\text{ 在 }x_0\text{ 连续}
+  \quad\Longleftrightarrow\quad
+  x_n\to x_0\Rightarrow f(x_n)\to f(x_0).
+\]
+\end{theorem}
+
+\begin{proof}
+若 \(f\) 在 \(x_0\) 连续，给定 \(\eps>0\)，取 \(\delta\) 使 \(|x-x_0|<\delta\Rightarrow |f(x)-f(x_0)|<\eps\)。由 \(x_n\to x_0\) 知最终 \(|x_n-x_0|<\delta\)，故 \(f(x_n)\to f(x_0)\)。
+
+反过来，若 \(\eps-\delta\) 连续性不成立，则存在 \(\eps_0>0\)，使每个 \(k\) 都能取到 \(x_k\) 满足
+\[
+  |x_k-x_0|<\frac1k,\qquad |f(x_k)-f(x_0)|\geq\eps_0.
+\]
+于是 \(x_k\to x_0\)，但 \(f(x_k)\) 不趋于 \(f(x_0)\)，矛盾。
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.02,>=Latex]
+  \draw[->] (-3.1,0) -- (3.2,0) node[below] {$x$};
+  \draw[->] (0,-0.2) -- (0,2.8) node[left] {$y$};
+  \draw[domain=-2.6:2.6,smooth,thick] plot(\x,{1.2+0.28*\x+0.13*\x*\x});
+  \draw[dashed] (-0.75,0) -- (-0.75,2.6);
+  \draw[dashed] (0.75,0) -- (0.75,2.6);
+  \draw[dashed] (-3,1.15) -- (3,1.15);
+  \draw[dashed] (-3,2.0) -- (3,2.0);
+  \node[below] at (0,0) {$x_0$};
+  \node[right] at (2.1,2.25) {$f$};
+\end{tikzpicture}
+\caption{\(\delta\) 控制输入，\(\eps\) 控制输出}
+\end{figure}
+
+\section{距离空间之间的连续映射、介值定理、初等函数构造}
+
+\begin{focus}
+本讲把连续性从 \(\R\) 推广到距离空间，并用连通性证明介值定理。初等函数由指数、对数、幂和三角函数构造。
+\end{focus}
+
+\begin{definition}[距离空间连续映射]
+\[
+  F:X\to Y\text{ 连续}
+  \quad\Longleftrightarrow\quad
+  d_X(x_n,x)\to0\Rightarrow d_Y(Fx_n,Fx)\to0.
+\]
+\end{definition}
+
+\begin{theorem}[连续性的三种语言]
+对距离空间映射 \(F:X\to Y\)，下列命题等价：
+\[
+\begin{array}{ll}
+(1)& \forall x_0,\ \forall\eps>0,\ \exists\delta>0,\ d_X(x,x_0)<\delta
+      \Rightarrow d_Y(Fx,Fx_0)<\eps,\\
+(2)& x_n\to x \Rightarrow F(x_n)\to F(x),\\
+(3)& V\subset Y\text{ 开 }\Rightarrow F^{-1}(V)\subset X\text{ 开}.
+\end{array}
+\]
+\end{theorem}
+
+\begin{proof}
+\((1)\Rightarrow(2)\) 是把 \(\delta\) 套进 \(x_n\to x\) 的定义。\((2)\Rightarrow(1)\) 用反证法：若在 \(x_0\) 不满足 \(\eps-\delta\) 连续性，则存在 \(\eps_0>0\)，对每个 \(n\) 可取
+\[
+  d_X(x_n,x_0)<\frac1n,\qquad d_Y(Fx_n,Fx_0)\geq\eps_0,
+\]
+这与序列连续性矛盾。
+
+\((1)\Rightarrow(3)\)：若 \(x_0\in F^{-1}(V)\)，由于 \(V\) 开，存在 \(r>0\) 使 \(B_Y(Fx_0,r)\subset V\)。连续性给出 \(\delta\)，于是 \(B_X(x_0,\delta)\subset F^{-1}(V)\)。\((3)\Rightarrow(1)\)：对 \(B_Y(Fx_0,\eps)\) 取反像，它是含 \(x_0\) 的开集，故含某个 \(B_X(x_0,\delta)\)。
+\end{proof}
+
+\begin{xie}
+谢锡麟式的处理会把连续性写成一个结构保持式：
+\[
+  F^{-1}(\mathcal O_Y)\subset \mathcal O_X.
+\]
+注意方向是反像而不是像。连续映射不一定把开集送到开集，但一定把目标空间中可观察的开条件拉回为定义域中的开条件。这一条比 \(\eps-\delta\) 更适合迁移到拓扑空间、函数空间和弱收敛。
+\end{xie}
+
+\begin{theorem}[介值定理]
+若 \(f\in C[a,b]\)，且 \(f(a)<\gamma<f(b)\)，则存在 \(\xi\in(a,b)\)，使得
+\[
+  f(\xi)=\gamma.
+\]
+\end{theorem}
+
+\begin{proofidea}
+令 \(E=\{x\in[a,b]:f(x)<\gamma\}\)，并取 \(\xi=\sup E\)。连续性排除 \(f(\xi)<\gamma\) 和 \(f(\xi)>\gamma\)：前者会使 \(\xi\) 右侧仍属于 \(E\)，后者会使 \(\xi\) 左侧附近不属于 \(E\)。所以只能 \(f(\xi)=\gamma\)。这说明介值定理本质上是确界原理和连续性的组合。
+\end{proofidea}
+
+\begin{method}[初等函数构造]
+指数函数先由级数定义；对数函数作为 \(\exp\) 的反函数定义；幂函数由
+\[
+  x^\alpha=\exp(\alpha\log x)
+\]
+定义；三角函数由级数或微分方程定义。
+\end{method}
+
+\section{开集、闭集、紧集、闭包、聚点、拓扑刻画}
+
+\begin{focus}
+连续性不仅可由 \(\eps-\delta\) 描述，也可由开集原像描述。
+\end{focus}
+
+\begin{definition}[开集与闭集]
+\[
+  U\subset X\text{ 开}
+  \quad\Longleftrightarrow\quad
+  \forall x\in U,\ \exists r>0,\ B_r(x)\subset U.
+\]
+集合 \(F\) 闭，当且仅当 \(X\setminus F\) 开。
+\end{definition}
+
+\begin{definition}[闭包与聚点]
+\[
+  \overline E=\{x:\forall r>0,\ B_r(x)\cap E\neq\varnothing\}.
+\]
+若每个去心球 \(B_r(x)\setminus\{x\}\) 都与 \(E\) 相交，则 \(x\) 为聚点。
+\end{definition}
+
+\begin{theorem}[连续的拓扑刻画]
+\[
+  f:X\to Y\text{ 连续}
+  \quad\Longleftrightarrow\quad
+  f^{-1}(V)\text{ 对任意开集 }V\subset Y\text{ 开}.
+\]
+\end{theorem}
+
+\begin{proposition}[闭包的序列刻画]
+在距离空间中，
+\[
+  x\in\overline E
+  \quad\Longleftrightarrow\quad
+  \exists x_n\in E,\quad x_n\to x.
+\]
+\end{proposition}
+
+\begin{proof}
+若 \(x\in\overline E\)，对每个 \(n\) 取 \(x_n\in E\cap B_{1/n}(x)\)，则 \(x_n\to x\)。反过来，若 \(x_n\in E\) 且 \(x_n\to x\)，则任意球 \(B_r(x)\) 都含某个 \(x_n\)，故与 \(E\) 相交，\(x\in\overline E\)。
+\end{proof}
+
+\begin{proposition}[连续映射与闭包]
+若 \(f:X\to Y\) 连续，则
+\[
+  f(\overline E)\subset \overline{f(E)}.
+\]
+\end{proposition}
+
+\begin{proofidea}
+取 \(x\in\overline E\)，由闭包序列刻画取 \(x_n\in E\) 且 \(x_n\to x\)。连续性给出 \(f(x_n)\to f(x)\)，而 \(f(x_n)\in f(E)\)，所以 \(f(x)\in\overline{f(E)}\)。
+\end{proofidea}
+
+\begin{highview}
+第 10 讲真正要学的不是“开、闭、聚点”这些名词，而是把分析命题改写成集合运算。极限点是闭包算子，连续性是反像保持开集，紧性是开覆盖可有限化。后面所有“把局部估计推广到整体”的证明都在调用这套语言。
+\end{highview}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1,>=Latex]
+  \draw[thick] (0,0) ellipse (2.1 and 1.1);
+  \fill[gray!25] (0,0) ellipse (1.25 and 0.65);
+  \node at (0,0) {$E$};
+  \node at (1.65,0.78) {$\overline E$};
+  \fill (1.25,0) circle (1.3pt);
+  \node[right] at (1.25,0) {边界点};
+\end{tikzpicture}
+\caption{闭包由集合本身和所有极限点组成}
+\end{figure}
+
+\section{紧性、开覆盖、Heine-Borel、Lebesgue 数、一致连续、函数列}
+
+\begin{focus}
+紧性是闭区间上连续函数定理的真正来源。本讲还引入函数列逐点收敛与一致收敛，以及 \(C([a,b])\) 的上确界范数。
+\end{focus}
+
+\begin{definition}[开覆盖紧性]
+\(K\) 紧，是指任意开覆盖
+\[
+  K\subset\bigcup_{\alpha\in A}U_\alpha
+\]
+都有有限子覆盖。
+\end{definition}
+
+\begin{theorem}[Heine-Borel]
+\[
+  K\subset\R^n\text{ 紧}
+  \quad\Longleftrightarrow\quad
+  K\text{ 闭且有界}.
+\]
+\end{theorem}
+
+\begin{proofidea}
+\(\R^n\) 中闭有界集的紧性可由二分立方体证明。先把 \(K\) 放进一个闭立方体。若某个开覆盖没有有限子覆盖，就把立方体等分成 \(2^n\) 个小立方体，至少有一个小立方体中的 \(K\) 仍不能被有限覆盖。不断选择这样的坏立方体，得到嵌套闭立方体
+\[
+  Q_1\supset Q_2\supset\cdots,\qquad \diam Q_m\to0.
+\]
+区间套的高维版本给出唯一点 \(x_*\in \cap Q_m\)。由于 \(K\) 闭，\(x_*\in K\)。覆盖中某个开集 \(U_\alpha\) 含 \(x_*\)，于是足够小的 \(Q_m\) 落在 \(U_\alpha\) 中，矛盾。紧集必有界，否则可用球 \(B_m(0)\) 覆盖却无有限子覆盖；紧集必闭，因为极限点可由序列或开覆盖分离论证逼回集合内。
+\end{proofidea}
+
+\begin{theorem}[距离空间中的列紧性]
+在 \(\R^n\) 中，紧性、列紧性、闭且有界等价。特别地，\(K\) 紧当且仅当任意序列都有收敛到 \(K\) 中点的子列。
+\end{theorem}
+
+\begin{xie}
+谢式视角下，紧性可以记成
+\[
+  \text{无限信息}\quad\Longrightarrow\quad\text{有限子信息}.
+\]
+开覆盖紧性把无限多个局部邻域压缩成有限多个；列紧性把无限长序列压缩成一个收敛子列；Lebesgue 数把点态局部半径压缩成统一半径。三者是同一个有限化机制。
+\end{xie}
+
+\begin{theorem}[Lebesgue 数]
+若 \(\{U_\alpha\}\) 是紧集 \(K\) 的开覆盖，则存在 \(\lambda>0\)，使得任意 \(A\subset K\) 若 \(\diam A<\lambda\)，则 \(A\) 包含在某个 \(U_\alpha\) 中。
+\end{theorem}
+
+\begin{proofidea}
+若不存在 Lebesgue 数，则对每个 \(n\) 可取 \(A_n\subset K\)，满足 \(\diam A_n<1/n\)，但 \(A_n\) 不被任何一个 \(U_\alpha\) 包含。取 \(x_n\in A_n\)。紧性给出子列 \(x_{n_j}\to x_*\in K\)。某个 \(U_{\alpha_*}\) 含 \(x_*\)，因其开，存在 \(r>0\) 使 \(B_r(x_*)\subset U_{\alpha_*}\)。当 \(j\) 足够大，\(x_{n_j}\in B_{r/2}(x_*)\) 且 \(\diam A_{n_j}<r/2\)，于是 \(A_{n_j}\subset U_{\alpha_*}\)，矛盾。
+\end{proofidea}
+
+\begin{definition}[一致收敛]
+\[
+  f_n\to f\text{ 一致}
+  \quad\Longleftrightarrow\quad
+  \sup_{x\in D}|f_n(x)-f(x)|\to0.
+\]
+\end{definition}
+
+\begin{definition}[连续函数空间]
+\[
+  C([a,b]),\qquad
+  \norm{f}_\infty=\sup_{x\in[a,b]}|f(x)|.
+\]
+\end{definition}
+
+\begin{theorem}[连续函数空间的完备性]
+\((C([a,b]),\|\cdot\|_\infty)\) 是 Banach 空间。
+\end{theorem}
+
+\begin{proof}
+设 \(\{f_n\}\) 是 \(\|\cdot\|_\infty\)-Cauchy 列。对每个固定 \(x\)，
+\[
+  |f_n(x)-f_m(x)|\leq \|f_n-f_m\|_\infty,
+\]
+所以 \(\{f_n(x)\}\) 是实数 Cauchy 列，定义 \(f(x)=\lim_n f_n(x)\)。由上确界范数的 Cauchy 性，给定 \(\eps>0\)，存在 \(N\)，使 \(m,n>N\) 时 \(\|f_n-f_m\|_\infty<\eps\)。令 \(m\to\infty\)，得到
+\[
+  \|f_n-f\|_\infty\leq\eps,\qquad n>N.
+\]
+因此 \(f_n\to f\) 一致。连续函数的一致极限连续，故 \(f\in C([a,b])\)，完备性成立。
+\end{proof}
+
+\begin{highview}
+这就是后面 ODE、函数级数、积分交换的底层平台：对象不再是单个数，而是函数；收敛不再是点态靠近，而是上确界范数下整体靠近。只要空间完备，Cauchy 构造就不会跑出空间。
+\end{highview}
+
+\begin{theorem}[紧致集上一致连续]
+若 \(K\) 紧，\(f:K\to Y\) 连续，则 \(f\) 一致连续。
+\end{theorem}
+
+\begin{proofidea}
+对每个 \(x\in K\)，连续性给出半径 \(r_x\)，使 \(d(u,x)<r_x\Rightarrow \rho(f(u),f(x))<\eps/2\)。这些球 \(B_{r_x/2}(x)\) 覆盖 \(K\)，由紧性取有限子覆盖。令有限多个 \(r_x/2\) 的最小值为 \(\delta\)。若 \(d(u,v)<\delta\)，先把 \(u\) 放进某个中心 \(x_j\) 的球中，再用三角不等式比较 \(f(u)\)、\(f(x_j)\)、\(f(v)\)。局部 \(\delta_x\) 被有限化为全局 \(\delta\)。
+\end{proofidea}
+
+\section{用级数构造连续函数、距离空间的完备化}
+
+\begin{focus}
+一致收敛的函数级数可构造连续函数。完备化把不完备空间嵌入一个最小意义下的完备空间。
+\end{focus}
+
+\begin{theorem}[Weierstrass 判别]
+若
+\[
+  |f_n(x)|\leq M_n,\qquad \sum M_n<\infty,
+\]
+则 \(\sum f_n\) 一致收敛。若每个 \(f_n\) 连续，则和函数连续。
+\end{theorem}
+
+\begin{proof}
+对任意 \(m\leq n\)，
+\[
+  \sup_x\left|\sum_{k=m}^{n}f_k(x)\right|
+  \leq
+  \sum_{k=m}^{n}M_k.
+\]
+右端是收敛数项级数的尾和，故趋于 \(0\)。因此部分和列在上确界范数下是 Cauchy 列；\(C(D)\) 在适当条件下关于 \(\|\cdot\|_\infty\) 完备，所以一致收敛。连续性由一致极限保持连续得到：先控制 \(f_N\) 与极限 \(f\) 的尾差，再用有限和 \(f_N\) 的连续性控制局部变化。
+\end{proof}
+
+\begin{definition}[完备化]
+距离空间 \(X\) 的完备化是完备空间 \(\widehat X\) 与等距嵌入 \(i:X\to\widehat X\)，使得 \(i(X)\) 在 \(\widehat X\) 中稠密。
+\end{definition}
+
+\begin{proofidea}[完备化的构造]
+把 \(X\) 中所有 Cauchy 列组成集合 \(\mathcal C\)。若两列 \(\{x_n\},\{y_n\}\) 满足
+\[
+  d(x_n,y_n)\to0,
+\]
+就把它们看成同一个“极限点”。商集 \(\mathcal C/\sim\) 上定义
+\[
+  \widehat d([\{x_n\}],[\{y_n\}])=\lim_{n\to\infty}d(x_n,y_n).
+\]
+这个极限存在且与代表元无关。原空间 \(X\) 通过常值列嵌入 \(\widehat X\)。于是 \(\Q\) 的 Cauchy 列商空间就是 \(\R\)，这比 Dedekind 切割更直接地说明“实数是所有可收敛过程的完成”。
+\end{proofidea}
+
+\begin{remark}
+\(\Q\) 的完备化是 \(\R\)。这是“实数是有理数的极限闭包”的精确表达。
+\end{remark}
+
+\section{导数的定义、初等函数导数的计算}
+
+\begin{focus}
+导数是差商的极限，也是局部线性化的系数。
+\end{focus}
+
+\begin{definition}[导数]
+\[
+  f'(x_0)=\lim_{x\to x_0}\frac{f(x)-f(x_0)}{x-x_0}.
+\]
+等价地，
+\[
+  f(x_0+h)=f(x_0)+f'(x_0)h+o(h).
+\]
+\end{definition}
+
+\begin{highview}
+第二个式子比差商定义更重要：它说 \(f\) 在 \(x_0\) 附近可以被仿射函数
+\[
+  h\mapsto f(x_0)+f'(x_0)h
+\]
+一阶逼近。在高维中，导数不再是一个数，而是线性算子 \(Df(x_0)\)。因此一元导数是 Frechet 导数在 \(\R\) 上的退化情形。
+\end{highview}
+
+\begin{theorem}[基本导数]
+\[
+  (e^x)'=e^x,\quad (\log x)'=\frac1x,\quad
+  (\sin x)'=\cos x,\quad (\cos x)'=-\sin x.
+\]
+\end{theorem}
+
+\begin{proofidea}
+\(\exp x\)、\(\sin x\)、\(\cos x\) 的导数来自幂级数逐项求导；合法性来自紧区间上一致收敛。对数函数的导数来自反函数求导：若 \(y=\log x\)，则 \(x=e^y\)，于是
+\[
+  1=e^y\frac{\dd y}{\dd x}=x(\log x)'.
+\]
+这里的思想是先把初等函数纳入一个可交换极限和求导的框架，再推出熟悉公式。
+\end{proofidea}
+
+\begin{theorem}[链式法则的线性化证明]
+若
+\[
+  f(x_0+h)=f(x_0)+Ah+r(h),\qquad r(h)=o(h),
+\]
+\[
+  g(y_0+k)=g(y_0)+Bk+s(k),\qquad s(k)=o(k),
+\]
+且 \(y_0=f(x_0)\)，则
+\[
+  D(g\circ f)(x_0)=BA.
+\]
+\end{theorem}
+
+\begin{proofidea}
+把 \(k=f(x_0+h)-f(x_0)=Ah+r(h)\) 代入 \(g\) 的展开：
+\[
+  g(f(x_0+h))
+  =
+  g(y_0)+B(Ah+r(h))+s(Ah+r(h)).
+\]
+因为 \(r(h)=o(h)\)，且 \(Ah+r(h)=O(h)\)，最后一项也是 \(o(h)\)。主部只剩 \(BAh\)。这说明链式法则本质上是线性主部的复合。
+\end{proofidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.05,>=Latex]
+  \draw[->] (-3,0) -- (3.2,0) node[below] {$x$};
+  \draw[->] (0,-0.8) -- (0,3.1) node[left] {$y$};
+  \draw[domain=-2.4:2.4,smooth,thick] plot(\x,{0.7+0.35*\x+0.18*\x*\x});
+  \draw[domain=-2.2:2.2,dashed,thick] plot(\x,{0.7+0.35*\x});
+  \fill (0,0.7) circle (1.5pt);
+  \node[right] at (1.5,1.35) {切线是局部线性主部};
+\end{tikzpicture}
+\caption{导数的几何意义}
+\end{figure}
+
+\section{Leibniz、Faa di Bruno、导数性质、极值与中值定理}
+
+\begin{focus}
+本讲集中处理求导法则、链式法则高阶版本、赋范线性空间值函数的导数、极值和 Rolle-Lagrange 中值定理。
+\end{focus}
+
+\begin{theorem}[Leibniz 公式]
+\[
+  (fg)^{(n)}
+  =
+  \sum_{k=0}^{n}\binom{n}{k}f^{(k)}g^{(n-k)}.
+\]
+\end{theorem}
+
+\begin{remark}[Faa di Bruno 公式]
+复合函数高阶导数由分拆组合给出，本讲只保留思想：
+\[
+  (f\circ g)^{(n)}
+  =
+  \text{由 }f^{(k)}(g)\text{ 与 }g',\ldots,g^{(n)}\text{ 的组合控制}.
+\]
+\end{remark}
+
+\begin{xie}
+Leibniz 与 Faa di Bruno 的共同结构是“高阶微分的分配律”。一阶导数只看线性主部；二阶以上要记录扰动如何被分配到不同因子或复合层级。用 Bell 多项式可写成
+\[
+  (f\circ g)^{(n)}(x)
+  =
+  \sum_{k=1}^{n} f^{(k)}(g(x))
+  B_{n,k}(g'(x),\ldots,g^{(n-k+1)}(x)).
+\]
+这里不要求记住组合系数，但要看出：高阶链式法则就是整数分拆控制的微分代数。
+\end{xie}
+
+\begin{theorem}[赋范空间值函数的中值不等式]
+若 \(F:[a,b]\to X\) 可导，\(X\) 为赋范空间，且
+\[
+  \|F'(t)\|\leq M,\qquad t\in(a,b),
+\]
+则
+\[
+  \|F(b)-F(a)\|\leq M(b-a).
+\]
+\end{theorem}
+
+\begin{proofidea}
+有限维时对坐标应用普通中值估计并用范数等价性回收。一般赋范空间可先对连续线性泛函 \(\ell\in X^*\) 考察标量函数 \(\ell(F(t))\)，得到
+\[
+  |\ell(F(b)-F(a))|\leq \|\ell\|M(b-a).
+\]
+再由对偶范数刻画回收 \(\|F(b)-F(a)\|\)。这正是把一元结论升维的典型方式：先投影到标量，再用范数回收。
+\end{proofidea}
+
+\begin{theorem}[Fermat 与中值定理]
+若 \(f\) 在内点 \(x_0\) 可导并取极值，则 \(f'(x_0)=0\)。若 \(f\in C[a,b]\) 且在 \((a,b)\) 可导，则
+\[
+  \exists\xi\in(a,b),\qquad f(b)-f(a)=f'(\xi)(b-a).
+\]
+\end{theorem}
+
+\begin{proof}
+若 \(x_0\) 为局部极大点，则对小的正负 \(h\)，
+\[
+  \frac{f(x_0+h)-f(x_0)}{h}
+\]
+的左右极限分别不大于 \(0\) 和不小于 \(0\)。可导性迫使二者相等，故 \(f'(x_0)=0\)。极小点同理。
+
+Rolle 定理：若 \(f(a)=f(b)\)，由紧区间连续函数取到最大最小值。若最大或最小在内点取得，则由 Fermat 定理得到导数为 \(0\)；若最大最小都在端点，则函数常值。一般 Lagrange 中值定理令
+\[
+  g(x)=f(x)-\frac{f(b)-f(a)}{b-a}(x-a),
+\]
+则 \(g(a)=g(b)\)，对 \(g\) 用 Rolle 定理即得结论。
+\end{proof}
+
+\begin{keep}
+处处连续处处不可微函数只保留构造思想：用一致收敛的锯齿函数级数制造连续性，用高频振荡破坏所有点的导数。
+\end{keep}
+
+\section{x 到 exp(xA) 的映射、中值定理应用、微分方程、Darboux 定理、pi 的定义}
+
+\begin{focus}
+矩阵指数把级数和线性微分方程连接起来。Darboux 定理说明导函数虽未必连续，但仍有介值性。
+\end{focus}
+
+\begin{definition}[矩阵指数]
+对矩阵 \(A\)，定义
+\[
+  \exp(xA)=\sum_{n=0}^{\infty}\frac{x^nA^n}{n!}.
+\]
+它满足
+\[
+  \frac{\dd}{\dd x}\exp(xA)=A\exp(xA).
+\]
+\end{definition}
+
+\begin{theorem}[线性常微分方程的矩阵指数解]
+对常系数系统
+\[
+  u'(x)=Au(x),\qquad u(0)=u_0,
+\]
+唯一解为
+\[
+  u(x)=\exp(xA)u_0.
+\]
+\end{theorem}
+
+\begin{proofidea}
+幂级数定义给出 \((\exp(xA))'=A\exp(xA)\)，所以该函数确实是解。若 \(v\) 是另一解，令
+\[
+  w(x)=\exp(-xA)v(x).
+\]
+因为 \(A\) 与 \(\exp(xA)\) 交换，直接求导得 \(w'(x)=0\)，故 \(w(x)=w(0)=u_0\)，于是 \(v(x)=\exp(xA)u_0\)。矩阵指数不是符号游戏，而是线性流的时间演化算子。
+\end{proofidea}
+
+\begin{theorem}[Darboux 介值定理]
+若 \(f\) 在区间上可导，则 \(f'\) 具有介值性。
+\end{theorem}
+
+\begin{proofidea}
+设 \(f'(a)<\lambda<f'(b)\)。考虑
+\[
+  F(x)=f(x)-\lambda x.
+\]
+则 \(F'(a)<0\)、\(F'(b)>0\)。这意味着 \(F\) 在 \(a\) 的右侧先下降，在 \(b\) 的左侧先上升，所以 \(F\) 的最小值不能只在端点取得，必在某个内点 \(\xi\) 取得。由 Fermat 定理，\(F'(\xi)=0\)，即 \(f'(\xi)=\lambda\)。这说明导函数即使不连续，也不能跳跃。
+\end{proofidea}
+
+\begin{theorem}[Cauchy 中值定理]
+若 \(f,g\in C[a,b]\) 且在 \((a,b)\) 可导，则存在 \(\xi\in(a,b)\)，使
+\[
+  (f(b)-f(a))g'(\xi)=(g(b)-g(a))f'(\xi).
+\]
+\end{theorem}
+
+\begin{proof}
+构造
+\[
+  H(x)=(f(b)-f(a))(g(x)-g(a))-(g(b)-g(a))(f(x)-f(a)).
+\]
+则 \(H(a)=H(b)=0\)。由 Rolle 定理存在 \(\xi\in(a,b)\) 使 \(H'(\xi)=0\)，展开即得 Cauchy 中值定理。
+\end{proof}
+
+\begin{definition}[\(\pi\)]
+可将 \(\pi\) 定义为三角函数第一次满足
+\[
+  \sin\pi=0,\qquad \cos\pi=-1
+\]
+的正数，再证明它与圆周率定义一致。
+\end{definition}
+
+\section{空间填充曲线、L'Hopital 法则、Taylor 展开}
+
+\begin{focus}
+空间填充曲线说明连续映射的几何直觉可能失效；L'Hopital 和 Taylor 展开则是局部分析的两种计算工具。
+\end{focus}
+
+\begin{remark}[空间填充曲线]
+存在连续映射 \(\gamma:[0,1]\to[0,1]^2\) 满射。它提醒我们：连续性不保证维数直觉。
+\end{remark}
+
+\begin{theorem}[L'Hopital 法则]
+若 \(f,g\to0\)，\(g'\neq0\)，且
+\[
+  \lim_{x\to x_0}\frac{f'(x)}{g'(x)}=L,
+\]
+则在适当条件下
+\[
+  \lim_{x\to x_0}\frac{f(x)}{g(x)}=L.
+\]
+\end{theorem}
+
+\begin{proofidea}
+以 \(x\to x_0^+\) 为例，并设 \(f(x_0)=g(x_0)=0\)。对区间 \([x_0,x]\) 用 Cauchy 中值定理，存在 \(\xi_x\in(x_0,x)\) 使
+\[
+  \frac{f(x)}{g(x)}
+  =
+  \frac{f(x)-f(x_0)}{g(x)-g(x_0)}
+  =
+  \frac{f'(\xi_x)}{g'(\xi_x)}.
+\]
+当 \(x\to x_0\)，\(\xi_x\to x_0\)，故右端趋于 \(L\)。所以 L'Hopital 法则不是新技巧，而是 Cauchy 中值定理的极限形式。
+\end{proofidea}
+
+\begin{theorem}[Taylor 公式]
+\[
+  f(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k+R_n(x).
+\]
+常用余项包括 Peano 余项 \(o((x-a)^n)\) 与 Lagrange 余项。
+\end{theorem}
+
+\begin{proofidea}
+Taylor 公式不是记忆多项式，而是连续线性化的迭代。设
+\[
+  P_n(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k.
+\]
+则 \(f-P_n\) 在 \(a\) 处的前 \(n\) 阶导数都为 \(0\)。用 Cauchy 中值定理反复比较 \(f-P_n\) 与 \((x-a)^n\)，得到 Peano 余项；若再假设 \(f^{(n+1)}\) 存在，则同样的比较给出 Lagrange 余项
+\[
+  R_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-a)^{n+1}.
+\]
+高维里这会变成多重线性映射的展开。
+\end{proofidea}
+
+\section{凸函数与 Jensen 不等式}
+
+\begin{focus}
+凸函数是导数单调性、切线支撑、不等式证明和变分问题的共同语言。
+\end{focus}
+
+\begin{definition}[凸函数]
+\[
+  f(\lambda x+(1-\lambda)y)
+  \leq
+  \lambda f(x)+(1-\lambda)f(y),
+  \quad 0\leq\lambda\leq1.
+\]
+\end{definition}
+
+\begin{theorem}[Jensen 不等式]
+若 \(f\) 凸，\(\lambda_i\geq0\)，\(\sum\lambda_i=1\)，则
+\[
+  f\left(\sum_i\lambda_i x_i\right)
+  \leq
+  \sum_i\lambda_i f(x_i).
+\]
+\end{theorem}
+
+\begin{proof}
+对点数 \(n\) 归纳。\(n=2\) 正是凸性定义。若结论对 \(n-1\) 成立，令
+\[
+  \mu=\sum_{i=1}^{n-1}\lambda_i,\qquad
+  y=\frac1\mu\sum_{i=1}^{n-1}\lambda_i x_i.
+\]
+则
+\[
+  \sum_{i=1}^{n}\lambda_i x_i=\mu y+\lambda_n x_n.
+\]
+由二点凸性和归纳假设，
+\[
+  f(\mu y+\lambda_n x_n)
+  \leq \mu f(y)+\lambda_n f(x_n)
+  \leq \sum_{i=1}^{n}\lambda_i f(x_i).
+\]
+\end{proof}
+
+\begin{xie}
+凸性是“非线性问题线性支配”的入口。可导凸函数满足切线支撑
+\[
+  f(y)\geq f(x)+f'(x)(y-x),
+\]
+二阶可导时等价于 \(f''\geq0\)。Jensen 不等式则把有限凸组合推广成“平均后代入不超过代入后平均”，这就是概率、积分和变分中 Jensen 技巧的来源。
+\end{xie}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0,>=Latex]
+  \draw[->] (-0.3,0) -- (5.7,0) node[below] {$x$};
+  \draw[->] (0,-0.2) -- (0,3.4) node[left] {$y$};
+  \draw[domain=0.5:5.2,smooth,thick] plot(\x,{0.22*(\x-2.8)*(\x-2.8)+0.65});
+  \draw[thick] (1.0,{0.22*(1.0-2.8)*(1.0-2.8)+0.65}) -- (4.9,{0.22*(4.9-2.8)*(4.9-2.8)+0.65});
+  \node at (3.3,2.55) {弦在图像上方};
+\end{tikzpicture}
+\caption{凸性的几何刻画}
+\end{figure}
+
+\section{Riemann 积分的定义：分割、简单函数、可积函数}
+
+\begin{focus}
+积分从面积逼近出发。区间分割和简单函数是把复杂函数离散化的工具。
+\end{focus}
+
+\begin{definition}[分割与 Riemann 和]
+分割 \(P:a=x_0<\cdots<x_n=b\)，采样点 \(\xi_i\in[x_{i-1},x_i]\)，Riemann 和为
+\[
+  S(f,P,\xi)=\sum_{i=1}^{n}f(\xi_i)(x_i-x_{i-1}).
+\]
+若当 \(|P|\to0\) 时该和趋于同一极限，则 \(f\) Riemann 可积。
+\end{definition}
+
+\begin{highview}
+Riemann 积分是把函数投影到有限维阶梯函数上，再让网格尺度趋于零。它的高维类比是有限元、弱解和测度积分：先用有限信息描述复杂对象，再证明极限不依赖逼近方式。
+\end{highview}
+
+\begin{definition}[简单函数]
+在有限分割上取有限多个常值的函数称为阶梯函数或简单函数，是 Riemann 积分的近似对象。
+\end{definition}
+
+\begin{xie}
+积分应看成作用在函数上的线性泛函：
+\[
+  I:C([a,b])\to\R,\qquad I(f)=\int_a^b f(x)\,\dd x.
+\]
+它满足
+\[
+  |I(f)|\leq (b-a)\|f\|_\infty.
+\]
+所以 \(I\) 是连续线性泛函。这个观察比面积直觉更高维：后续 Fourier 系数、弱解测试函数、分布理论都在使用“函数被线性泛函观测”的语言。
+\end{xie}
+
+\section{Riemann 和、Darboux 上下和、上下积分}
+
+\begin{focus}
+Darboux 理论把可积性变成上下和差距可任意小。
+\end{focus}
+
+\begin{xie}
+从这一讲开始，积分板块采用“谢式路线”：不先把积分理解成面积公式，而先把它理解成上下逼近的唯一夹缝。核心链条是
+\[
+  \text{分割加细}
+  \Longrightarrow
+  \text{下和递增、上和递减}
+  \Longrightarrow
+  \underline{\int} f\leq \overline{\int} f
+  \Longrightarrow
+  \text{二者相等时定义积分}.
+\]
+Riemann 和只是这个夹逼极限的取样表达；Darboux 上下和才是判断可积性的结构核心。
+\end{xie}
+
+\begin{definition}[上下和]
+\[
+  U(f,P)=\sum_i M_i\Delta x_i,\qquad
+  L(f,P)=\sum_i m_i\Delta x_i,
+\]
+其中
+\[
+  M_i=\sup_{[x_{i-1},x_i]}f,\qquad
+  m_i=\inf_{[x_{i-1},x_i]}f.
+\]
+\end{definition}
+
+\begin{definition}[上下积分]
+对有界函数 \(f:[a,b]\to\R\)，定义
+\[
+  \overline{\int_a^b} f
+  =
+  \inf_P U(f,P),\qquad
+  \underline{\int_a^b} f
+  =
+  \sup_P L(f,P).
+\]
+若二者相等，则称 \(f\) Darboux 可积，并把共同值记为 \(\int_a^b f\)。
+\end{definition}
+
+\begin{lemma}[加细分割的单调性]
+若 \(Q\) 是 \(P\) 的加细，则
+\[
+  L(f,P)\leq L(f,Q)\leq U(f,Q)\leq U(f,P).
+\]
+\end{lemma}
+
+\begin{proof}
+只需考虑在一个小区间 \([x_{i-1},x_i]\) 中插入一点 \(c\)。原下和贡献为
+\[
+  m(x_i-x_{i-1}),\qquad m=\inf_{[x_{i-1},x_i]}f.
+\]
+加细后两个小区间的下确界 \(m_1,m_2\) 都不小于 \(m\)，故下和不减。上和同理：两个小区间的上确界都不大于原上确界，故上和不增。多次插点即得一般情形。
+\end{proof}
+
+\begin{theorem}[Darboux 可积判别]
+\[
+  f\text{ Riemann 可积}
+  \quad\Longleftrightarrow\quad
+  \forall\eps>0,\ \exists P,\quad U(f,P)-L(f,P)<\eps.
+\]
+\end{theorem}
+
+\begin{proofidea}
+若上下和差小于 \(\eps\)，则任何两个取样 Riemann 和都被夹在 \(L(f,P)\) 与 \(U(f,P)\) 之间，差不超过 \(\eps\)。因此网格加细时所有取样方式都被迫趋向同一极限。反过来，若 Riemann 和对任意取样都趋于同一极限，那么在足够细的分割上，取接近上确界的采样点与接近下确界的采样点，二者 Riemann 和必须接近，于是 \(U(f,P)-L(f,P)\) 必小。
+\end{proofidea}
+
+\begin{theorem}[Riemann 和与 Darboux 积分等价]
+有界函数 \(f\) Darboux 可积，当且仅当存在数 \(I\)，使任意 \(\eps>0\)，存在 \(\delta>0\)，当分割 \(P\) 满足 \(|P|<\delta\) 时，对任意取样点 \(\xi_i\in[x_{i-1},x_i]\)，都有
+\[
+  \left|\sum_i f(\xi_i)\Delta x_i-I\right|<\eps.
+\]
+\end{theorem}
+
+\begin{proofidea}
+若 \(f\) Darboux 可积，先取一个分割 \(P_0\) 使 \(U(f,P_0)-L(f,P_0)<\eps\)。当任意细分割 \(P\) 同时足够细时，把 \(P\) 与 \(P_0\) 合并成共同加细 \(P\vee P_0\)。加细单调性说明任意 Riemann 和被上下和夹住，除了跨越 \(P_0\) 节点的少数小区间外，误差由 \(U(f,P_0)-L(f,P_0)\) 控制；跨越节点的总长度由 \(|P|\) 控制，因 \(f\) 有界，可令其小。反向则取接近上确界和下确界的采样，若所有 Riemann 和都趋向同一 \(I\)，上下和差必须可任意小。
+\end{proofidea}
+
+\begin{highview}
+这就是谢锡麟讲 Darboux 理论最值得保留的地方：可积性不是“面积存在”的直觉命题，而是“所有合法取样在极限中失去自由度”。当上下逼近夹缝闭合时，采样点如何选已经无关紧要。
+\end{highview}
+
+\begin{proposition}[连续函数与单调函数可积]
+闭区间上的连续函数和单调有界函数均 Riemann 可积。
+\end{proposition}
+
+\begin{proofidea}
+连续函数在紧区间上一致连续。给定 \(\eps>0\)，取分割足够细，使每个小区间上的振幅都小于 \(\eps/(b-a)\)，于是
+\[
+  U(f,P)-L(f,P)=\sum_i \osc(f;I_i)|I_i|<\eps.
+\]
+若 \(f\) 单调递增，则
+\[
+  U(f,P)-L(f,P)=\sum_i (f(x_i)-f(x_{i-1}))\Delta x_i
+  \leq |P|(f(b)-f(a)).
+\]
+令网格 \(|P|\) 足够小即可。
+\end{proofidea}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=3.2,>=Latex]
+  \draw[->] (-0.05,0) -- (1.1,0) node[below] {$x$};
+  \draw[->] (0,-0.05) -- (0,1.15) node[left] {$y$};
+  \draw[domain=0:1,smooth,thick] plot(\x,{0.15+0.75*\x*\x});
+  \foreach \i in {1,...,5}{
+    \pgfmathsetmacro{\a}{(\i-1)/5}
+    \pgfmathsetmacro{\b}{\i/5}
+    \pgfmathsetmacro{\lo}{0.15+0.75*\a*\a}
+    \pgfmathsetmacro{\hi}{0.15+0.75*\b*\b}
+    \draw[fill=gray!18,draw=black!45] (\a,0) rectangle (\b,\lo);
+    \draw[dashed] (\a,0) rectangle (\b,\hi);
+  }
+\end{tikzpicture}
+\caption{上下和夹逼积分}
+\end{figure}
+
+\section{紧区间上可积函数刻画、Newton-Leibniz、分部积分、换元}
+
+\begin{focus}
+本讲把积分和微分连接起来，并给出计算公式。
+\end{focus}
+
+\begin{theorem}[Newton-Leibniz]
+若 \(f\in C[a,b]\)，\(F'(x)=f(x)\)，则
+\[
+  \int_a^b f(x)\,\dd x=F(b)-F(a).
+\]
+\end{theorem}
+
+\begin{proof}
+取分割 \(P:a=x_0<\cdots<x_n=b\)。由 Lagrange 中值定理，每个小区间上存在 \(\xi_i\in(x_{i-1},x_i)\)，使
+\[
+  F(x_i)-F(x_{i-1})=F'(\xi_i)(x_i-x_{i-1})=f(\xi_i)\Delta x_i.
+\]
+求和得
+\[
+  F(b)-F(a)=\sum_i f(\xi_i)\Delta x_i.
+\]
+右端是一个 Riemann 和。令网格趋于零，即得结论。
+\end{proof}
+
+\begin{theorem}[积分上限函数]
+若 \(f\in C[a,b]\)，定义
+\[
+  \Phi(x)=\int_a^x f(t)\,\dd t,
+\]
+则 \(\Phi\in C^1[a,b]\)，且
+\[
+  \Phi'(x)=f(x).
+\]
+\end{theorem}
+
+\begin{proof}
+对 \(h\neq0\)，
+\[
+  \frac{\Phi(x+h)-\Phi(x)}{h}
+  =
+  \frac1h\int_x^{x+h}f(t)\,\dd t.
+\]
+减去 \(f(x)\)，得
+\[
+  \left|
+  \frac1h\int_x^{x+h}(f(t)-f(x))\,\dd t
+  \right|
+  \leq
+  \sup_{t\in[x,x+h]}|f(t)-f(x)|.
+\]
+由连续性，右端随 \(h\to0\) 趋于 \(0\)，故 \(\Phi'(x)=f(x)\)。
+\end{proof}
+
+\begin{xie}
+Newton-Leibniz 公式有两半：一半说“先求原函数再积分”，另一半说“连续函数通过积分上限自动产生原函数”。第二半更深，因为它把积分变成构造函数的机器：
+\[
+  f\quad\longmapsto\quad \Phi(x)=\int_a^x f.
+\]
+微分和积分互逆不是形式口号，而是由中值定理与连续性共同保证的结构事实。
+\end{xie}
+
+\begin{theorem}[分部积分与换元]
+\[
+  \int_a^b u\,\dd v=uv\big|_a^b-\int_a^b v\,\dd u,
+\]
+\[
+  \int_{\varphi(\alpha)}^{\varphi(\beta)} f(x)\,\dd x
+  =
+  \int_\alpha^\beta f(\varphi(t))\varphi'(t)\,\dd t.
+\]
+\end{theorem}
+
+\begin{proofidea}
+分部积分来自乘积求导
+\[
+  (uv)'=u'v+uv',
+\]
+对两边积分即可。换元公式来自链式法则：若 \(F'=f\)，则
+\[
+  (F\circ\varphi)'(t)=f(\varphi(t))\varphi'(t),
+\]
+再用 Newton-Leibniz。两者本质上都是“微分法则经 Newton-Leibniz 传递为积分法则”。
+\end{proofidea}
+
+\begin{keep}
+圆面积与 \(\pi\) 的几何意义保留为 Euler 公式路线中的几何校验，不展开古典几何证明细节。
+\end{keep}
+
+\section{振幅、零测集、Lebesgue 定理}
+
+\begin{focus}
+Riemann 可积性的本质由函数振幅和间断点集合控制。
+\end{focus}
+
+\begin{definition}[振幅]
+\[
+  \osc(f;I)=\sup_{x,y\in I}|f(x)-f(y)|.
+\]
+\end{definition}
+
+\begin{definition}[零测集]
+集合 \(E\subset\R\) 为零测集，若对任意 \(\eps>0\)，存在可数区间族 \(I_k\) 覆盖 \(E\)，且
+\[
+  \sum_k |I_k|<\eps.
+\]
+\end{definition}
+
+\begin{theorem}[Lebesgue 判别定理]
+有界函数 \(f:[a,b]\to\R\) Riemann 可积，当且仅当其不连续点集为零测集。
+\end{theorem}
+
+\begin{proofidea}
+对分割 \(P\)，上下和差可写成振幅加权和
+\[
+  U(f,P)-L(f,P)
+  =
+  \sum_i \osc(f;[x_{i-1},x_i])\Delta x_i.
+\]
+若不连续点集为零测集，则可用总长度很小的区间覆盖“坏点”，在其余闭集上连续函数一致连续，使振幅小。两部分加起来让上下和差小。反过来，若可积，则大振幅区间的总长度必须可任意小；把振幅大于 \(1/m\) 的点集逐层覆盖，得到不连续点集是可数个零测集之并。
+\end{proofidea}
+
+\begin{definition}[点振幅]
+定义 \(f\) 在点 \(x\) 的振幅为
+\[
+  \omega_f(x)=
+  \lim_{r\downarrow0}\osc(f;(x-r,x+r)\cap[a,b]).
+\]
+则 \(f\) 在 \(x\) 连续当且仅当 \(\omega_f(x)=0\)。
+\end{definition}
+
+\begin{proofidea}[Lebesgue 判别的谢式证明]
+令
+\[
+  D_\eta=\{x:\omega_f(x)\geq\eta\}.
+\]
+间断点集 \(D=\bigcup_{m=1}^\infty D_{1/m}\)。因此只需证明每个 \(D_\eta\) 为零测集。若 \(f\) 可积，取分割 \(P\) 使
+\[
+  U(f,P)-L(f,P)<\eta\eps.
+\]
+凡是与 \(D_\eta\) 相交的小区间，其振幅至少接近 \(\eta\)，所以这些区间总长度必须小于 \(\eps\)。这说明 \(D_\eta\) 可由总长度任意小的区间覆盖。反过来，若 \(D\) 为零测集，先用短区间覆盖坏点；剩余闭集上 \(f\) 连续，因此一致连续，细分后好区间振幅小，坏区间总长度小，上下和差便小。
+\end{proofidea}
+
+\begin{highview}
+这一讲是 Riemann 积分通向测度论的门缝：函数可积性不再由点值逐个决定，而由“坏点集合有多大”决定。Dirichlet 函数处处不连续，不可积；Thomae 函数只在有理点不连续，可数集为零测集，所以可积。这就是从点态分析转向集合大小分析。
+\end{highview}
+
+\section{积分基本性质、积分余项 Taylor、反常积分、面积法、Euler 常数、Wallis 与 Stirling}
+
+\begin{focus}
+本讲是积分应用和估计工具箱。
+\end{focus}
+
+\begin{theorem}[积分基本性质]
+积分线性、保序，并满足估计
+\[
+  \left|\int_a^b f(x)\,\dd x\right|
+  \leq
+  \int_a^b |f(x)|\,\dd x.
+\]
+\end{theorem}
+
+\begin{theorem}[Taylor 积分余项]
+\[
+  f(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k
+  +
+  \frac1{n!}\int_a^x f^{(n+1)}(t)(x-t)^n\,\dd t.
+\]
+\end{theorem}
+
+\begin{proofidea}
+从恒等式
+\[
+  f(x)-f(a)=\int_a^x f'(t)\,\dd t
+\]
+开始，对右端反复分部积分。每分部一次，就释放出一个 Taylor 系数，并把余项中的导数阶数提高一阶。这个证明说明 Taylor 展开与 Newton-Leibniz 不是两套技术，而是同一个积分表示的反复展开。
+\end{proofidea}
+
+\begin{definition}[反常积分]
+\[
+  \int_a^\infty f=\lim_{A\to\infty}\int_a^A f.
+\]
+收敛性常用比较判别、控制收敛和 \(p\)-积分模型判断。
+\end{definition}
+
+\begin{theorem}[反常积分的 Cauchy 判别]
+\[
+  \int_a^\infty f(x)\,\dd x\text{ 收敛}
+  \quad\Longleftrightarrow\quad
+  \forall\eps>0,\ \exists A,\ \left|\int_u^v f(x)\,\dd x\right|<\eps
+\]
+对所有 \(v>u>A\) 成立。
+\end{theorem}
+
+\begin{proof}
+令 \(F(A)=\int_a^A f\)。反常积分收敛等价于 \(F(A)\) 当 \(A\to\infty\) 有极限。实数完备性给出这等价于 \(F(A)\) 为 Cauchy，即
+\[
+  |F(v)-F(u)|=\left|\int_u^v f\right|<\eps
+\]
+对足够大的 \(u,v\) 成立。
+\end{proof}
+
+\begin{theorem}[Dirichlet 与 Abel 判别]
+若
+\[
+  F(x)=\int_a^x f(t)\,\dd t
+\]
+有界，且 \(g(x)\) 单调趋于 \(0\)，则
+\[
+  \int_a^\infty f(x)g(x)\,\dd x
+\]
+收敛。若 \(F(x)\) 有极限且 \(g\) 单调有界，则同样收敛。
+\end{theorem}
+
+\begin{proofidea}
+对 \([u,v]\) 用 Stieltjes/分部积分思想：
+\[
+  \int_u^v f g
+  =
+  F(v)g(v)-F(u)g(u)-\int_u^v F\,\dd g.
+\]
+Dirichlet 情形下 \(F\) 有界，\(g\to0\)，且单调保证 \(\int |\dd g|\) 是尾部变差，随 \(u\to\infty\) 变小。于是尾积分满足 Cauchy 判别。Abel 情形把 \(g\) 拆成极限常数加趋零单调部分。
+\end{proofidea}
+
+\begin{method}[控制收敛的 Riemann 版本]
+若 \(f_n\to f\) 一致且每个 \(f_n\) 可积，则
+\[
+  \int_a^b f_n\to\int_a^b f.
+\]
+证明只需估计
+\[
+  \left|\int_a^b(f_n-f)\right|\leq (b-a)\|f_n-f\|_\infty.
+\]
+若区间无穷或收敛不一致，则必须额外给出可积控制函数，否则极限和积分可能不能交换。
+\end{method}
+
+\begin{xie}
+积分估计的统一形式是
+\[
+  \left|\int fg\right|\leq \|f\|_\infty\int |g|.
+\]
+第一积分中值定理、含参积分求导、反常积分判别、振荡积分分部估计，都是这一条在不同语境下的变形。
+\end{xie}
+
+\begin{remark}
+Euler 常数、Wallis 积分和 Stirling 公式是积分估计与渐近分析的典型应用，本版保留公式来源和使用场景，不展开完整渐近证明。
+\end{remark}
+
+\section{历史注记：Newton、Leibniz、微分与积分交换、含参积分}
+
+\begin{focus}
+这讲强调微积分思想来源，并把含参积分的求导与积分交换作为现代计算工具。
+\end{focus}
+
+\begin{theorem}[含参积分求导]
+若 \(f(x,t)\) 与 \(\partial_t f(x,t)\) 满足适当连续性和控制条件，则
+\[
+  \frac{\dd}{\dd t}\int_a^b f(x,t)\,\dd x
+  =
+  \int_a^b \partial_t f(x,t)\,\dd x.
+\]
+\end{theorem}
+
+\begin{proofidea}
+写差商
+\[
+  \frac{1}{h}\left(\int_a^b f(x,t+h)\,\dd x-\int_a^b f(x,t)\,\dd x\right)
+  =
+  \int_a^b \frac{f(x,t+h)-f(x,t)}{h}\,\dd x.
+\]
+若差商在 \(x\) 上一致收敛到 \(\partial_t f(x,t)\)，即可把极限推进积分号内。若不是一致收敛，则需要一个可积控制函数来保证交换合法。这里的核心不是计算，而是给“极限与积分交换”提供许可证。
+\end{proofidea}
+
+\begin{theorem}[含参积分的连续性]
+若 \(f(x,t)\) 在 \([a,b]\times T\) 上连续，则
+\[
+  F(t)=\int_a^b f(x,t)\,\dd x
+\]
+在 \(T\) 上连续。
+\end{theorem}
+
+\begin{proofidea}
+在紧矩形上连续推出一致连续。给定 \(t_0\) 和 \(\eps>0\)，当 \(t\) 接近 \(t_0\) 时，
+\[
+  |f(x,t)-f(x,t_0)|<\frac{\eps}{b-a}
+\]
+对所有 \(x\in[a,b]\) 同时成立，于是
+\[
+  |F(t)-F(t_0)|
+  \leq \int_a^b |f(x,t)-f(x,t_0)|\,\dd x<\eps.
+\]
+这仍是第 11 讲紧性给出的“局部控制统一化”。
+\end{proofidea}
+
+\begin{method}[含参积分]
+通过引入参数，把难算积分转化为微分方程或已知初值问题。
+\end{method}
+
+\section{常微分方程存在唯一性、Kepler、变分法：两点之间线段最短}
+
+\begin{focus}
+Picard 不动点定理给出常微分方程局部存在唯一性。变分法把“最短路径”等极值问题转化为 Euler-Lagrange 方程。
+\end{focus}
+
+\begin{theorem}[Picard-Lindelof]
+若 \(f(t,y)\) 对 \(y\) 局部 Lipschitz，则初值问题
+\[
+  y'=f(t,y),\qquad y(t_0)=y_0
+\]
+局部存在唯一解。
+\end{theorem}
+
+\begin{proofidea}
+把微分方程改写成积分方程
+\[
+  y(t)=y_0+\int_{t_0}^{t}f(s,y(s))\,\dd s.
+\]
+在函数空间 \(C([t_0-h,t_0+h])\) 上定义算子
+\[
+  (Ty)(t)=y_0+\int_{t_0}^{t}f(s,y(s))\,\dd s.
+\]
+若 \(h\) 足够小，Lipschitz 条件给出
+\[
+  \|Ty-Tz\|_\infty\leq Lh\|y-z\|_\infty,\qquad Lh<1.
+\]
+于是 \(T\) 是压缩映像。Banach 不动点定理给出唯一不动点，而不动点正是原初值问题的解。
+\end{proofidea}
+
+\begin{highview}
+这一步是整门课的结构峰值之一：一元微积分中的积分号、函数空间中的完备性、级数中的一致收敛和距离空间中的不动点定理在这里合流。它不是“多学一个定理”，而是说明微积分可以处理未知函数本身。
+\end{highview}
+
+\begin{method}[变分法最短线]
+泛函
+\[
+  J[\gamma]=\int_a^b \sqrt{1+(\gamma'(x))^2}\,\dd x
+\]
+的极小曲线满足 Euler-Lagrange 方程，最终得到 \(\gamma''=0\)，即两点之间直线段最短。
+\end{method}
+
+\begin{proofidea}[Euler-Lagrange 方程]
+设
+\[
+  J[y]=\int_a^b L(x,y,y')\,\dd x,
+\]
+并取扰动 \(y_\eps=y+\eps\eta\)，其中 \(\eta(a)=\eta(b)=0\)。极值要求
+\[
+  \left.\frac{\dd}{\dd\eps}J[y+\eps\eta]\right|_{\eps=0}=0.
+\]
+计算得
+\[
+  \int_a^b \left(L_y\eta+L_{y'}\eta'\right)\dd x=0.
+\]
+对第二项分部积分，端点项因 \(\eta(a)=\eta(b)=0\) 消失，得到
+\[
+  \int_a^b \left(L_y-\frac{\dd}{\dd x}L_{y'}\right)\eta\,\dd x=0.
+\]
+由于任意测试函数 \(\eta\) 都成立，推出
+\[
+  L_y-\frac{\dd}{\dd x}L_{y'}=0.
+\]
+这就是从“函数的极值”升级到“泛函的极值”的标准降维：任意方向的一阶变分为零。
+\end{proofidea}
+
+\section{变分法：最速降线、Huygens 等时定理、积分第一中值定理}
+
+\begin{focus}
+最速降线展示变分法不仅处理长度，也处理动力学时间。积分第一中值定理则是积分估计的基础。
+\end{focus}
+
+\begin{theorem}[积分第一中值定理]
+若 \(f\in C[a,b]\)，\(g\geq0\) 可积，则存在 \(\xi\in[a,b]\)，使
+\[
+  \int_a^b f(x)g(x)\,\dd x
+  =
+  f(\xi)\int_a^b g(x)\,\dd x.
+\]
+\end{theorem}
+
+\begin{proof}
+设 \(m=\min f\)、\(M=\max f\)。因为 \(g\geq0\)，
+\[
+  m\int_a^b g\leq \int_a^b fg\leq M\int_a^b g.
+\]
+若 \(\int g=0\)，结论平凡。否则
+\[
+  m\leq \frac{\int fg}{\int g}\leq M.
+\]
+连续函数在区间上取遍 \([m,M]\)，故存在 \(\xi\) 使
+\[
+  f(\xi)=\frac{\int fg}{\int g}.
+\]
+\end{proof}
+
+\begin{xie}
+第一积分中值定理的实质是“正权平均仍落在值域内”。若令
+\[
+  \dd\mu=\frac{g(x)\,\dd x}{\int_a^b g},
+\]
+则结论就是
+\[
+  \int f\,\dd\mu=f(\xi).
+\]
+这已经是概率平均和测度积分的语言，只是在一元 Riemann 框架里呈现。
+\end{xie}
+
+\begin{remark}
+最速降线的完整解为摆线。本版保留变分建模和 Euler-Lagrange 方程，不展开椭圆积分化简。
+\end{remark}
+
+\section{第二积分中值定理、Stieltjes 积分}
+
+\begin{focus}
+第二积分中值定理处理带单调权重的积分。Stieltjes 积分把连续累积和跳跃累积统一起来。
+\end{focus}
+
+\begin{theorem}[第二积分中值定理]
+若 \(f\) 单调，\(g\) 可积，则存在 \(\xi\in[a,b]\)，使
+\[
+  \int_a^b f(x)g(x)\,\dd x
+  =
+  f(a)\int_a^\xi g(x)\,\dd x
+  +
+  f(b)\int_\xi^b g(x)\,\dd x.
+\]
+\end{theorem}
+
+\begin{proofidea}
+核心是 Abel 变换的连续版本。令
+\[
+  G(x)=\int_a^x g(t)\,\dd t.
+\]
+如果 \(f\) 单调，分部积分形式上给出
+\[
+  \int_a^b f g
+  =
+  f(b)G(b)-\int_a^b G\,\dd f.
+\]
+由于 \(\dd f\) 是同号的 Stieltjes 权重，\(\int G\,\dd f\) 被 \(G\) 的最大最小控制，最终可把权重集中到某个切分点 \(\xi\)。这解释了第二中值定理为什么天然通向 Stieltjes 积分。
+\end{proofidea}
+
+\begin{definition}[Stieltjes 积分]
+\[
+  \int_a^b f\,\dd\alpha
+  =
+  \lim_{|P|\to0}\sum_i f(\xi_i)\bigl(\alpha(x_i)-\alpha(x_{i-1})\bigr).
+\]
+\end{definition}
+
+\begin{theorem}[连续函数对单调函数的 Stieltjes 可积性]
+若 \(f\in C[a,b]\)，\(\alpha\) 单调递增，则 \(\int_a^b f\,\dd\alpha\) 存在。
+\end{theorem}
+
+\begin{proofidea}
+因为 \(f\) 在紧区间上一致连续，给定 \(\eps>0\)，可取分割使每个小区间上
+\[
+  \osc(f;[x_{i-1},x_i])<\frac{\eps}{\alpha(b)-\alpha(a)+1}.
+\]
+任意两个 Stieltjes 和的差被
+\[
+  \sum_i \osc(f;[x_{i-1},x_i])\bigl(\alpha(x_i)-\alpha(x_{i-1})\bigr)
+  \leq \eps
+\]
+控制。于是 Stieltjes 和形成 Cauchy 网，极限存在。
+\end{proofidea}
+
+\begin{highview}
+若 \(\alpha(x)=x\)，Stieltjes 积分退化为 Riemann 积分。若 \(\alpha\) 是阶跃函数，则
+\[
+  \int f\,\dd\alpha
+\]
+变成对跳跃点函数值的加权求和。因此它同时包含连续分布和离散分布，是后续测度论中
+\(\int f\,\dd\mu\) 的一维雏形。
+\end{highview}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0,>=Latex]
+  \draw[->] (-0.2,0) -- (6.2,0) node[below] {$x$};
+  \draw[->] (0,-0.2) -- (0,3.1) node[left] {$\alpha(x)$};
+  \draw[thick] (0.4,0.4) -- (1.5,0.4) -- (1.5,1.15) -- (3.0,1.15) -- (3.0,2.0) -- (4.6,2.0) -- (4.6,2.55) -- (5.7,2.55);
+  \draw[dashed] (1.5,0) -- (1.5,1.15);
+  \draw[dashed] (3.0,0) -- (3.0,2.0);
+  \draw[dashed] (4.6,0) -- (4.6,2.55);
+  \node[below] at (1.5,0) {$c_1$};
+  \node[below] at (3.0,0) {$c_2$};
+  \node[below] at (4.6,0) {$c_3$};
+  \node[right] at (5.1,2.65) {阶跃累积函数};
+\end{tikzpicture}
+\caption{阶跃型 \(\alpha\) 使 Stieltjes 积分化为带权求和}
+\end{figure}
+
+\begin{example}[离散权重]
+若
+\[
+  \alpha(x)=\sum_{c_k\leq x}w_k,\qquad w_k>0,
+\]
+则
+\[
+  \int_a^b f\,\dd\alpha=\sum_{c_k\in[a,b]} f(c_k)w_k.
+\]
+这说明 Stieltjes 积分把“连续面积”和“离散加权求和”放在同一符号下。
+\end{example}
+
+\begin{theorem}[Stieltjes 分部积分]
+在适当可积条件下，
+\[
+  \int_a^b f\,\dd\alpha+\int_a^b \alpha\,\dd f
+  =
+  f(b)\alpha(b)-f(a)\alpha(a).
+\]
+若 \(f\) 或 \(\alpha\) 有跳跃，需要加入端点与共同跳跃修正。
+\end{theorem}
+
+\begin{proofidea}
+对分割 \(P\)，离散恒等式
+\[
+  f_i\alpha_i-f_{i-1}\alpha_{i-1}
+  =
+  f_i(\alpha_i-\alpha_{i-1})+\alpha_{i-1}(f_i-f_{i-1})
+\]
+求和后望远镜相消。令网格趋于零，就得到 Stieltjes 分部积分。它是普通分部积分的离散-连续统一版。
+\end{proofidea}
+
+\section{Stieltjes 积分的中值定理与振荡积分}
+
+\begin{focus}
+Stieltjes 中值定理把第二积分中值定理推广到更抽象的权重函数。振荡积分体现相消效应。
+\end{focus}
+
+\begin{theorem}[Stieltjes 中值定理]
+若 \(f\) 连续，\(\alpha\) 单调，则存在 \(\xi\in[a,b]\)，使
+\[
+  \int_a^b f\,\dd\alpha
+  =
+  f(\xi)\bigl(\alpha(b)-\alpha(a)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}
+设 \(m=\min f\)、\(M=\max f\)。若 \(\alpha\) 递增，则
+\[
+  m(\alpha(b)-\alpha(a))
+  \leq
+  \int_a^b f\,\dd\alpha
+  \leq
+  M(\alpha(b)-\alpha(a)).
+\]
+若 \(\alpha(b)=\alpha(a)\)，结论平凡；否则
+\[
+  m\leq
+  \frac{\int f\,\dd\alpha}{\alpha(b)-\alpha(a)}
+  \leq M.
+\]
+由 \(f\) 的介值性，存在 \(\xi\) 使商等于 \(f(\xi)\)。
+\end{proof}
+
+\begin{method}[振荡积分估计]
+形如
+\[
+  \int_a^b f(x)e^{i\lambda\phi(x)}\,\dd x
+\]
+的积分，若相位 \(\phi'\) 不消失，可通过分部积分得到随 \(|\lambda|\) 增大的衰减。
+\end{method}
+
+\begin{proofidea}
+若 \(|\phi'|\geq c>0\)，写
+\[
+  e^{i\lambda\phi(x)}
+  =
+  \frac{1}{i\lambda\phi'(x)}\frac{\dd}{\dd x}e^{i\lambda\phi(x)}.
+\]
+于是
+\[
+  \int_a^b f e^{i\lambda\phi}
+  =
+  \left[\frac{f e^{i\lambda\phi}}{i\lambda\phi'}\right]_a^b
+  -
+  \frac1{i\lambda}\int_a^b
+  \left(\frac{f}{\phi'}\right)'e^{i\lambda\phi}\,\dd x.
+\]
+若 \(f/\phi'\) 有界且变差可控，右端就是 \(O(|\lambda|^{-1})\)。振荡衰减不是因为被积函数小，而是因为相位快速旋转造成相消。
+\end{proofidea}
+
+\section{一元微积分拾遗：Baire 纲定理、Liouville 定理}
+
+\begin{focus}
+本讲属于拾遗与拓展。Baire 纲定理是完备空间中“稠密交仍稠密”的深层结论；Liouville 型结论用于说明初等函数表示的局限。
+\end{focus}
+
+\begin{theorem}[Baire 纲定理]
+完备距离空间中，可数个稠密开集的交仍然稠密。
+\end{theorem}
+
+\begin{proofidea}
+给定非空开球 \(B_0\)。因 \(G_1\) 稠密开，可在 \(B_0\cap G_1\) 中取闭球 \(\overline B_1\)，半径小于 \(2^{-1}\)。再在 \(B_1\cap G_2\) 中取闭球 \(\overline B_2\)，半径小于 \(2^{-2}\)。如此得到嵌套闭球
+\[
+  \overline B_1\supset\overline B_2\supset\cdots,\qquad r_n\to0.
+\]
+球心构成 Cauchy 列，完备性给出极限点 \(x_*\)。由嵌套性，\(x_*\in B_0\cap\bigcap_n G_n\)。所以任意非空开球都与交集相交，交集稠密。
+\end{proofidea}
+
+\begin{xie}
+Baire 定理是“完备性不能被可数个稀薄条件耗尽”。处处连续处处不可微函数、泛函分析中的一致有界原理，都依赖这个思想。它解释了为什么完备空间里很多反直觉对象反而是“典型”的。
+\end{xie}
+
+\begin{remark}[Liouville 定理]
+原函数的初等函数表示并不总存在。典型例子是
+\[
+  \int e^{-x^2}\,\dd x
+\]
+不能用有限次初等函数运算表示。
+\end{remark}
+
+\section{一元微积分拾遗：振荡与衰减、Riemann-Lebesgue 引理、van der Corput 估计}
+
+\begin{focus}
+最后一讲是第一学期没有完全覆盖但与后续 Fourier 分析密切相关的内容：振荡带来相消，衰减带来可积。
+\end{focus}
+
+\begin{theorem}[Riemann-Lebesgue 引理]
+若 \(f\in L^1\) 或在 Riemann 意义下足够可积，则
+\[
+  \int_a^b f(x)e^{i\lambda x}\,\dd x\to0,\qquad |\lambda|\to\infty.
+\]
+\end{theorem}
+
+\begin{proofidea}
+先对阶梯函数证明。若 \(f=\sum c_j\chi_{[a_j,b_j]}\)，则
+\[
+  \int_{a_j}^{b_j} c_j e^{i\lambda x}\,\dd x
+  =
+  c_j\frac{e^{i\lambda b_j}-e^{i\lambda a_j}}{i\lambda}\to0.
+\]
+再用阶梯函数在 \(L^1\) 或 Riemann 可积意义下逼近一般 \(f\)。误差由
+\[
+  \left|\int (f-g)e^{i\lambda x}\,\dd x\right|
+  \leq \int |f-g|
+\]
+控制。这就是“先证明简单对象，再用逼近转移到复杂对象”的积分分析范式。
+\end{proofidea}
+
+\begin{method}[van der Corput 型估计]
+若相位函数 \(\phi\) 的某阶导数远离零，则振荡积分
+\[
+  \int e^{i\lambda\phi(x)}a(x)\,\dd x
+\]
+随 \(\lambda\) 增大而衰减。它是 Fourier 分析中非平稳相位法的雏形。
+\end{method}
+
+\begin{proofidea}
+一阶情形就是上一讲的分部积分。二阶及更高阶情形的思想是把区间分成两类：\(\phi'\) 不小的区域用分部积分；\(\phi'\) 小的区域由 \(\phi''\) 或更高阶导数远离零保证其长度很小。于是
+\[
+  \text{振荡相消}+\text{小测度控制}
+\]
+共同给出衰减。这个估计把微分信息转化为 Fourier 衰减，是后续调和分析的核心套路。
+\end{proofidea}
+
+\section{总复习：取舍说明}
+
+本版按你给出的目录逐讲覆盖 1--29 讲。作业题、历史材料和高阶证明细节作了压缩，但主干没有再删去：实数公理化、区间套、Dedekind 分割、Cauchy 判别、指数与三角函数构造、振荡级数、完备空间、Picard 不动点、连续性、紧性、函数列一致收敛、导数与中值定理、矩阵指数、空间填充曲线、Taylor、凸函数、Riemann 积分、Darboux 理论、Lebesgue 判别、Newton-Leibniz、反常积分、含参积分、变分法、Stieltjes 积分和一元微积分拾遗均已保留。
+
+\end{document}
